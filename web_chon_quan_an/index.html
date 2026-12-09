@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ăn Gì Hôm Nay? — Trợ Lý Chọn Quán Ăn Thông Minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EFE6;
+      --primary: #E85D3F;
+      --primary-hover: #D1492C;
+      --primary-soft: #FFF0EC;
+      --secondary: #2D6A4F;
+      --secondary-soft: #E9F5EE;
+      --accent: #F4A261;
+      --text: #1F2421;
+      --text-muted: #636B66;
+      --border: #E7E1D7;
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 36, 33, 0.08);
+      --shadow-lg: 0 16px 40px rgba(31, 36, 33, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #221E1C 0%, #3A251E 55%, #6A2E1F 100%);
+      color: #FFF;
+      padding: 28px 20px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(232, 93, 63, 0.35), transparent 70%);
+      top: -120px;
+      right: -80px;
+      pointer-events: none;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(232, 93, 63, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
+      box-shadow: 0 4px 14px rgba(232, 93, 63, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #FFF;
+    }
+
+    .btn-secondary:hover {
+      background: #23553E;
+      transform: translateY(-1px);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFF;
+      border-color: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-located {
+      background: var(--secondary);
+      color: #FFF;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-located:hover {
+      background: #23553E;
+    }
+
+    .card-address-link {
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+      transition: color 0.15s;
+    }
+
+    .card-address-link:hover {
+      color: var(--primary);
+    }
+
+    .map-frame-wrap {
+      width: 100%;
+      height: 320px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin: 12px 0;
+    }
+
+    .map-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .route-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .route-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    /* Main layout */
+    .container {
+      max-width: 1280px;
+      margin: -18px auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 24px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 980px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar Filters */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+
+    .filters-panel {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 980px) {
+      .filters-panel {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-reset {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .link-reset:hover {
+      text-decoration: underline;
+    }
+
+    .filter-group {
+      margin-bottom: 18px;
+    }
+
+    .filter-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 9px;
+    }
+
+    .filter-value {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+      background: var(--bg);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #FFF;
+    }
+
+    /* Chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFF;
+      box-shadow: 0 3px 10px rgba(232, 93, 63, 0.25);
+    }
+
+    .chip.active-green {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #FFF;
+    }
+
+    /* Sliders */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Priority weights box */
+    .weights-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 8px;
+    }
+
+    .weights-box p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .weight-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 24px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .weight-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .weight-num {
+      text-align: right;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Results Header */
+    .results-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-count {
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .result-count strong {
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-sort {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Top Recommendation Banner */
+    .top-pick {
+      background: linear-gradient(135deg, #FFF5F0 0%, #FFFFFF 60%, #F0FAF4 100%);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .top-pick-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #D8CFC2;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .match-ring {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    .match-ring.medium {
+      background: #FFF4E5;
+      color: #B8650B;
+    }
+
+    .match-score {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .match-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .card-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .card-dish {
+      font-size: 0.83rem;
+      color: var(--text);
+      background: #FFF9F5;
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .tag.highlight {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Breakdown bars */
+    .breakdown {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .bar-track {
+      height: 5px;
+      background: #ECE6DC;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 999px;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .icon-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+    }
+
+    .empty-state .emoji {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    /* Floating Compare Bar */
+    .compare-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #1F2421;
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 50;
+      transition: transform 0.25s ease;
+      max-width: calc(100vw - 32px);
+    }
+
+    .compare-bar.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 21, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: popIn 0.2s ease;
+    }
+
+    .modal.wide {
+      max-width: 880px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      max-width: 100%;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--primary);
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25));
+      z-index: 3;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: var(--shadow-md);
+    }
+
+    .wheel-result {
+      text-align: center;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      width: 100%;
+      display: none;
+    }
+
+    .wheel-result.show {
+      display: block;
+    }
+
+    /* Compare Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      width: 150px;
+    }
+
+    .compare-best {
+      color: var(--secondary);
+      font-weight: 800;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .form-field input, .form-field select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .form-field input:focus, .form-field select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1F2421;
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(-12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">🍜</div>
+        <div>
+          <h1>Ăn Gì Hôm Nay?</h1>
+          <p>Trợ lý ra quyết định chọn quán ăn thông minh theo tiêu chí &amp; mức độ ưu tiên</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-glass" id="btnLocateMe" title="Lấy tọa độ GPS hiện tại để tính khoảng cách &amp; chỉ đường chính xác">📍 Định vị của tôi</button>
+        <button class="btn btn-primary" id="btnOpenWheel">🎯 Quay chọn giúp tôi</button>
+        <button class="btn btn-glass" id="btnOpenAdd">➕ Thêm quán của bạn</button>
+        <button class="btn btn-glass" id="btnToggleFavFilter">❤️ Đã lưu (<span id="favCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Sidebar: Criteria -->
+    <aside class="panel filters-panel">
+      <div class="panel-header">
+        <div class="panel-title">🎛️ Bộ tiêu chí chọn quán</div>
+        <button class="link-reset" id="btnResetFilters">Đặt lại</button>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="searchInput">🔍 Tìm theo tên quán hoặc món</label>
+        <input type="text" id="searchInput" class="search-input" placeholder="VD: phở, lẩu, bún đậu, ramen..." />
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">
+          <span>💰 Ngân sách / người</span>
+          <span class="filter-value" id="budgetLabel">Tất cả</span>
+        </div>
+        <div class="chip-list" id="budgetChips">
+          <button class="chip active" data-val="all">Tất cả</button>
+          <button class="chip" data-val="1">&lt; 50k</button>
+          <button class="chip" data-val="2">50k – 120k</button>
+          <button class="chip" data-val="3">120k – 250k</button>
+          <button class="chip" data-val="4">&gt; 250k</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">
+          <span>📍 Khoảng cách tối đa</span>
+          <span class="filter-value" id="distanceLabel">10 km</span>
+        </div>
+        <input type="range" id="distanceRange" min="0.5" max="10" step="0.5" value="10" />
+        <div class="range-scale"><span>0.5 km</span><span>5 km</span><span>10 km</span></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">🍽️ Loại món / Phong cách</div>
+        <div class="chip-list" id="cuisineChips">
+          <button class="chip active" data-val="all">Tất cả</button>
+          <button class="chip" data-val="Món Việt">Món Việt</button>
+          <button class="chip" data-val="Bún / Phở / Mì">Bún / Phở / Mì</button>
+          <button class="chip" data-val="Cơm">Cơm</button>
+          <button class="chip" data-val="Nướng & Lẩu">Nướng &amp; Lẩu</button>
+          <button class="chip" data-val="Món Á">Món Á (Nhật/Hàn/Thái)</button>
+          <button class="chip" data-val="Món Âu">Món Âu</button>
+          <button class="chip" data-val="Ăn vặt">Ăn vặt</button>
+          <button class="chip" data-val="Healthy / Chay">Healthy / Chay</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">🕒 Thời điểm ăn</div>
+        <div class="chip-list" id="mealChips">
+          <button class="chip active" data-val="all">Mọi lúc</button>
+          <button class="chip" data-val="Sáng">Sáng</button>
+          <button class="chip" data-val="Trưa">Trưa</button>
+          <button class="chip" data-val="Chiều">Chiều</button>
+          <button class="chip" data-val="Tối">Tối</button>
+          <button class="chip" data-val="Khuya">Khuya</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">👥 Đi cùng ai?</div>
+        <div class="chip-list" id="groupChips">
+          <button class="chip active" data-val="all">Bất kỳ</button>
+          <button class="chip" data-val="Một mình">Một mình</button>
+          <button class="chip" data-val="Hẹn hò">Hẹn hò</button>
+          <button class="chip" data-val="Nhóm bạn">Nhóm bạn</button>
+          <button class="chip" data-val="Gia đình">Gia đình</button>
+          <button class="chip" data-val="Đồng nghiệp">Đồng nghiệp</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">✨ Tiện ích mong muốn</div>
+        <div class="chip-list" id="amenityChips">
+          <button class="chip" data-val="Điều hòa">❄️ Điều hòa</button>
+          <button class="chip" data-val="Gửi xe miễn phí">🛵 Gửi xe miễn phí</button>
+          <button class="chip" data-val="Yên tĩnh">🤫 Yên tĩnh</button>
+          <button class="chip" data-val="Phục vụ nhanh">⚡ Phục vụ nhanh</button>
+          <button class="chip" data-val="Mở khuya">🌙 Mở khuya</button>
+          <button class="chip" data-val="Có chỗ ngồi ngoài trời">🌿 Ngoài trời</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">⚖️ Trọng số ưu tiên (Tính điểm phù hợp)</div>
+        <div class="weights-box">
+          <p>Kéo thanh để cho biết tiêu chí nào quan trọng nhất với bạn hôm nay (1 = Ít quan trọng, 5 = Rất quan trọng).</p>
+          <div class="weight-row">
+            <span>💰 Giá hợp lý</span>
+            <input type="range" id="wPrice" min="1" max="5" value="4" />
+            <span class="weight-num" id="wPriceVal">4</span>
+          </div>
+          <div class="weight-row">
+            <span>📍 Gần tôi</span>
+            <input type="range" id="wDist" min="1" max="5" value="3" />
+            <span class="weight-num" id="wDistVal">3</span>
+          </div>
+          <div class="weight-row">
+            <span>⭐ Đánh giá</span>
+            <input type="range" id="wRating" min="1" max="5" value="5" />
+            <span class="weight-num" id="wRatingVal">5</span>
+          </div>
+          <div class="weight-row">
+            <span>🛋️ Không gian</span>
+            <input type="range" id="wVibe" min="1" max="5" value="3" />
+            <span class="weight-num" id="wVibeVal">3</span>
+          </div>
+          <div class="weight-row">
+            <span>⚡ Lên món nhanh</span>
+            <input type="range" id="wSpeed" min="1" max="5" value="3" />
+            <span class="weight-num" id="wSpeedVal">3</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Content: Results -->
+    <section>
+      <div class="results-toolbar">
+        <div class="result-count">
+          Tìm thấy <strong id="resultCountNum">0</strong> quán phù hợp với tiêu chí của bạn
+        </div>
+        <div class="toolbar-controls">
+          <label for="sortSelect" style="font-size: 0.84rem; color: var(--text-muted); font-weight: 600;">Sắp xếp:</label>
+          <select id="sortSelect" class="select-sort">
+            <option value="score">🎯 Độ phù hợp cao nhất</option>
+            <option value="rating">⭐ Đánh giá cao nhất</option>
+            <option value="distance">📍 Gần nhất</option>
+            <option value="priceAsc">💰 Giá thấp → cao</option>
+            <option value="priceDesc">💎 Giá cao → thấp</option>
+            <option value="speed">⚡ Phục vụ nhanh nhất</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Top Pick -->
+      <div id="topPickContainer"></div>
+
+      <!-- Cards -->
+      <div id="cardsContainer" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating Compare Bar -->
+  <div class="compare-bar" id="compareBar">
+    <span style="font-size: 0.88rem;">Đã chọn <strong id="compareCount">0</strong>/3 quán để so sánh</span>
+    <button class="btn btn-primary btn-sm" id="btnOpenCompare">⚖️ So sánh ngay</button>
+    <button class="btn btn-glass btn-sm" id="btnClearCompare">Xóa</button>
+  </div>
+
+  <!-- Modal: Wheel of Fortune -->
+  <div class="modal-backdrop" id="wheelModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎯 Vòng Quay Chốt Đơn</h3>
+        <button class="modal-close" data-close="wheelModal">✕</button>
+      </div>
+      <div class="wheel-wrap">
+        <p style="font-size: 0.88rem; color: var(--text-muted); text-align: center;">
+          Quay ngẫu nhiên trong <strong>Top quán phù hợp nhất</strong> từ bộ lọc hiện tại của bạn!
+        </p>
+        <div class="wheel-stage">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="420" height="420"></canvas>
+        </div>
+        <button class="btn btn-primary" id="btnSpin" style="padding: 12px 28px; font-size: 1rem;">🎲 QUAY NGAY!</button>
+        <div class="wheel-result" id="wheelResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Compare -->
+  <div class="modal-backdrop" id="compareModal">
+    <div class="modal wide">
+      <div class="modal-header">
+        <h3>⚖️ So Sánh Trực Tiếp Các Quán Ăn</h3>
+        <button class="modal-close" data-close="compareModal">✕</button>
+      </div>
+      <div id="compareTableWrap" style="overflow-x: auto;"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Map & Directions -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="mapModalTitle">🗺️ Vị trí &amp; Đường đi</h3>
+        <button class="modal-close" data-close="mapModal">✕</button>
+      </div>
+      <div id="mapModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Restaurant -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>➕ Thêm Quán Ăn Của Riêng Bạn</h3>
+        <button class="modal-close" data-close="addModal">✕</button>
+      </div>
+      <form id="addForm">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Tên quán *</label>
+            <input type="text" id="fName" required placeholder="VD: Bún Chả Hàng Quạt" />
+          </div>
+          <div class="form-field">
+            <label>Loại món *</label>
+            <select id="fCuisine">
+              <option>Món Việt</option>
+              <option>Bún / Phở / Mì</option>
+              <option>Cơm</option>
+              <option>Nướng & Lẩu</option>
+              <option>Món Á</option>
+              <option>Món Âu</option>
+              <option>Ăn vặt</option>
+              <option>Healthy / Chay</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Biểu tượng (Emoji)</label>
+            <input type="text" id="fEmoji" value="🍽️" maxlength="4" />
+          </div>
+          <div class="form-field">
+            <label>Giá trung bình / người (nghìn VNĐ) *</label>
+            <input type="number" id="fPrice" required min="10" max="2000" value="65" />
+          </div>
+          <div class="form-field">
+            <label>Khoảng cách (km) *</label>
+            <input type="number" id="fDist" required min="0.1" max="20" step="0.1" value="1.5" />
+          </div>
+          <div class="form-field">
+            <label>Đánh giá (1.0 – 5.0)</label>
+            <input type="number" id="fRating" min="1" max="5" step="0.1" value="4.5" />
+          </div>
+          <div class="form-field">
+            <label>Thời gian lên món (phút)</label>
+            <input type="number" id="fWait" min="2" max="60" value="10" />
+          </div>
+          <div class="form-field full">
+            <label>Món nổi bật (Best-seller)</label>
+            <input type="text" id="fDish" placeholder="VD: Bún chả nướng than hoa, nem cua bể" />
+          </div>
+          <div class="form-field full">
+            <label>Địa chỉ ngắn</label>
+            <input type="text" id="fAddress" placeholder="VD: Quận Hoàn Kiếm / Gần cổng trường" />
+          </div>
+          <div class="form-field full">
+            <label>Điểm không gian (1–5)</label>
+            <input type="range" id="fVibe" min="1" max="5" value="4" />
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn btn-outline" data-close="addModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">💾 Lưu quán này</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MẪU PHONG PHÚ (18 QUÁN ĂN)
+    // =========================================================================
+    const DEFAULT_RESTAURANTS = [
+      {
+        id: "r1",
+        name: "Phở Bò Gia Truyền Bát Đàn",
+        emoji: "🍜",
+        cuisine: "Bún / Phở / Mì",
+        price: 55,
+        distance: 1.2,
+        rating: 4.8,
+        vibe: 3.5,
+        waitMins: 7,
+        dish: "Phở tái nạm gầu, quẩy giòn nóng hổi",
+        address: "49 Bát Đàn, Hoàn Kiếm, Hà Nội",
+        lat: 21.0334,
+        lng: 105.8467,
+        meals: ["Sáng", "Trưa", "Tối"],
+        groups: ["Một mình", "Bạn bè", "Nhóm bạn", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Phục vụ nhanh"]
+      },
+      {
+        id: "r2",
+        name: "Cơm Tấm Sườn Bì Chả Sài Gòn",
+        emoji: "🍛",
+        cuisine: "Cơm",
+        price: 45,
+        distance: 0.8,
+        rating: 4.6,
+        vibe: 3.5,
+        waitMins: 6,
+        dish: "Cơm tấm sườn cốt lết nướng mật ong, trứng ốp la",
+        address: "112 Nguyễn Trãi, Thanh Xuân, Hà Nội",
+        lat: 20.9978,
+        lng: 105.8142,
+        meals: ["Trưa", "Tối"],
+        groups: ["Một mình", "Đồng nghiệp", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r3",
+        name: "Gogi House — Nướng Than Hoa Hàn Quốc",
+        emoji: "🥩",
+        cuisine: "Nướng & Lẩu",
+        price: 290,
+        distance: 2.8,
+        rating: 4.7,
+        vibe: 4.6,
+        waitMins: 15,
+        dish: "Ba chỉ bò Mỹ sốt Obathan, canh kim chi, mì lạnh",
+        address: "Vincom Center Bà Triệu, Hai Bà Trưng, Hà Nội",
+        lat: 21.0112,
+        lng: 105.8495,
+        meals: ["Trưa", "Tối"],
+        groups: ["Nhóm bạn", "Gia đình", "Hẹn hò", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r4",
+        name: "Bún Đậu Mắm Tôm Cô Hằng",
+        emoji: "🥢",
+        cuisine: "Món Việt",
+        price: 48,
+        distance: 1.0,
+        rating: 4.5,
+        vibe: 3.2,
+        waitMins: 8,
+        dish: "Mẹt thập cẩm đậu mơ, chả cốm, nem rán, dồi sụn",
+        address: "Ngõ 28 Tạ Quang Bửu, Hai Bà Trưng, Hà Nội",
+        lat: 21.0038,
+        lng: 105.8476,
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Nhóm bạn", "Đồng nghiệp"],
+        amenities: ["Phục vụ nhanh", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r5",
+        name: "Pizza 4P's — Phô Mai Tự Làm",
+        emoji: "🍕",
+        cuisine: "Món Âu",
+        price: 340,
+        distance: 3.6,
+        rating: 4.9,
+        vibe: 5.0,
+        waitMins: 18,
+        dish: "Pizza Burrata Parma Ham, Mì Ý cua sốt kem cà chua",
+        address: "43 Tràng Tiền, Hoàn Kiếm, Hà Nội",
+        lat: 21.0247,
+        lng: 105.8549,
+        meals: ["Trưa", "Tối"],
+        groups: ["Hẹn hò", "Gia đình", "Nhóm bạn", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Có chỗ ngồi ngoài trời"]
+      },
+      {
+        id: "r6",
+        name: "Bánh Mì Chảo & Bò Né 3 Ngon",
+        emoji: "🥖",
+        cuisine: "Ăn vặt",
+        price: 42,
+        distance: 0.6,
+        rating: 4.4,
+        vibe: 3.3,
+        waitMins: 9,
+        dish: "Chảo đặc biệt pate, xúc xích, thịt xá xíu, sốt vang",
+        address: "78 Tạ Quang Bửu, Hai Bà Trưng, Hà Nội",
+        lat: 21.0044,
+        lng: 105.8489,
+        meals: ["Sáng", "Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Nhóm bạn", "Hẹn hò"],
+        amenities: ["Phục vụ nhanh", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r7",
+        name: "Ramen Ichiran Style — Mì Nhật Đêm",
+        emoji: "🍥",
+        cuisine: "Món Á",
+        price: 135,
+        distance: 2.1,
+        rating: 4.7,
+        vibe: 4.5,
+        waitMins: 11,
+        dish: "Tonkotsu Ramen trứng lòng đào, Gyoza áp chảo",
+        address: "19 Kim Mã, Ba Đình, Hà Nội",
+        lat: 21.0315,
+        lng: 105.8226,
+        meals: ["Trưa", "Tối", "Khuya"],
+        groups: ["Một mình", "Hẹn hò", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Mở khuya"]
+      },
+      {
+        id: "r8",
+        name: "Lẩu Thái Tomyum Chua Cay Băng Cốc",
+        emoji: "🍲",
+        cuisine: "Nướng & Lẩu",
+        price: 165,
+        distance: 2.5,
+        rating: 4.6,
+        vibe: 4.1,
+        waitMins: 12,
+        dish: "Lẩu Tomyum hải sản, gỏi xoài cá trê, xôi xoài",
+        address: "105 Láng Hạ, Đống Đa, Hà Nội",
+        lat: 21.0156,
+        lng: 105.8148,
+        meals: ["Trưa", "Tối", "Khuya"],
+        groups: ["Nhóm bạn", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Mở khuya", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r9",
+        name: "Veggie Garden — Cơm Chay & Salad Thực Dưỡng",
+        emoji: "🥗",
+        cuisine: "Healthy / Chay",
+        price: 85,
+        distance: 1.8,
+        rating: 4.8,
+        vibe: 4.7,
+        waitMins: 10,
+        dish: "Poke Bowl gạo lứt đậu hũ nướng, nấm đùi gà sốt tiêu đen",
+        address: "32 Phan Đình Phùng, Ba Đình, Hà Nội",
+        lat: 21.0402,
+        lng: 105.8415,
+        meals: ["Trưa", "Tối"],
+        groups: ["Một mình", "Hẹn hò", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Có chỗ ngồi ngoài trời", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r10",
+        name: "Xôi Yến & Cháo Sườn Đêm",
+        emoji: "🥣",
+        cuisine: "Món Việt",
+        price: 38,
+        distance: 1.5,
+        rating: 4.5,
+        vibe: 3.0,
+        waitMins: 5,
+        dish: "Xôi xéo gà nấm pate, cháo sườn quẩy ruốc",
+        address: "35B Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội",
+        lat: 21.0339,
+        lng: 105.8543,
+        meals: ["Sáng", "Chiều", "Tối", "Khuya"],
+        groups: ["Một mình", "Nhóm bạn"],
+        amenities: ["Phục vụ nhanh", "Mở khuya"]
+      },
+      {
+        id: "r11",
+        name: "Bún Bò Huế O Xuân",
+        emoji: "🌶️",
+        cuisine: "Bún / Phở / Mì",
+        price: 52,
+        distance: 1.4,
+        rating: 4.6,
+        vibe: 3.8,
+        waitMins: 7,
+        dish: "Bún bò giò heo chả cua đầy đủ, trà tắc mật ong",
+        address: "5D Quang Trung, Hoàn Kiếm, Hà Nội",
+        lat: 21.0268,
+        lng: 105.8491,
+        meals: ["Sáng", "Trưa", "Tối"],
+        groups: ["Một mình", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Phục vụ nhanh"]
+      },
+      {
+        id: "r12",
+        name: "El Gaucho — Steakhouse & Rượu Vang",
+        emoji: "🍷",
+        cuisine: "Món Âu",
+        price: 580,
+        distance: 4.5,
+        rating: 4.9,
+        vibe: 5.0,
+        waitMins: 22,
+        dish: "Ribeye Steak nướng vừa, khoai tây nghiền nấm truffle",
+        address: "11 Tràng Tiền, Hoàn Kiếm, Hà Nội",
+        lat: 21.0245,
+        lng: 105.8565,
+        meals: ["Tối"],
+        groups: ["Hẹn hò", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Yên tĩnh"]
+      },
+      {
+        id: "r13",
+        name: "Mì Cay Seoul 7 Cấp Độ & Tokbokki",
+        emoji: "🔥",
+        cuisine: "Món Á",
+        price: 68,
+        distance: 1.1,
+        rating: 4.3,
+        vibe: 3.9,
+        waitMins: 12,
+        dish: "Mì cay hải sản cấp 2, Tokbokki phô mai kéo sợi",
+        address: "88 Chùa Láng, Đống Đa, Hà Nội",
+        lat: 21.0226,
+        lng: 105.8045,
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Nhóm bạn", "Hẹn hò"],
+        amenities: ["Điều hòa", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r14",
+        name: "Cơm Niêu Kombo Singapore",
+        emoji: "🍲",
+        cuisine: "Cơm",
+        price: 92,
+        distance: 2.0,
+        rating: 4.5,
+        vibe: 4.2,
+        waitMins: 10,
+        dish: "Cơm niêu bò nướng cháy cạnh 2 mặt, đậu phụ sốt nấm",
+        address: "60 Lê Văn Thiêm, Thanh Xuân, Hà Nội",
+        lat: 21.0016,
+        lng: 105.8021,
+        meals: ["Trưa", "Tối"],
+        groups: ["Một mình", "Gia đình", "Đồng nghiệp", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Gửi xe miễn phí", "Phục vụ nhanh"]
+      },
+      {
+        id: "r15",
+        name: "Ốc Nóng & Nem Chua Rán Hồ Tây",
+        emoji: "🐚",
+        cuisine: "Ăn vặt",
+        price: 75,
+        distance: 3.2,
+        rating: 4.6,
+        vibe: 4.0,
+        waitMins: 12,
+        dish: "Ốc mít luộc lá chanh, ngao hấp thái, chân gà sả tắc",
+        address: "189 Trích Sài, Ven Hồ Tây, Tây Hồ, Hà Nội",
+        lat: 21.0498,
+        lng: 105.8141,
+        meals: ["Chiều", "Tối", "Khuya"],
+        groups: ["Nhóm bạn", "Hẹn hò"],
+        amenities: ["Có chỗ ngồi ngoài trời", "Mở khuya", "Gửi xe miễn phí"]
+      },
+      {
+        id: "r16",
+        name: "Sushi Hokkaido Sachi",
+        emoji: "🍣",
+        cuisine: "Món Á",
+        price: 320,
+        distance: 4.0,
+        rating: 4.8,
+        vibe: 4.8,
+        waitMins: 15,
+        dish: "Sashimi cá hồi bụng béo, Salmon Aburi Roll, Lẩu Sukiyaki",
+        address: "42 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội",
+        lat: 21.0235,
+        lng: 105.8497,
+        meals: ["Trưa", "Tối"],
+        groups: ["Hẹn hò", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Yên tĩnh"]
+      },
+      {
+        id: "r17",
+        name: "Bánh Cuốn Nóng Thanh Trì — Quán Xưa",
+        emoji: "🥟",
+        cuisine: "Món Việt",
+        price: 35,
+        distance: 0.7,
+        rating: 4.7,
+        vibe: 3.2,
+        waitMins: 6,
+        dish: "Bánh cuốn tráng tay nhân thịt mộc nhĩ, chả quế Ước Lễ",
+        address: "14 Tô Hiến Thành, Hai Bà Trưng, Hà Nội",
+        lat: 21.0149,
+        lng: 105.8492,
+        meals: ["Sáng", "Chiều"],
+        groups: ["Một mình", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Phục vụ nhanh"]
+      },
+      {
+        id: "r18",
+        name: "Salad & Smoothies Bowl — FitLife Kitchen",
+        emoji: "🥑",
+        cuisine: "Healthy / Chay",
+        price: 78,
+        distance: 1.6,
+        rating: 4.6,
+        vibe: 4.4,
+        waitMins: 8,
+        dish: "Salad ức gà áp chảo sốt mè rang, bánh mì đen bơ trứng",
+        address: "21 Hoàng Đạo Thúy, Cầu Giấy, Hà Nội",
+        lat: 21.0067,
+        lng: 105.8034,
+        meals: ["Sáng", "Trưa", "Chiều"],
+        groups: ["Một mình", "Đồng nghiệp", "Hẹn hò"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Phục vụ nhanh"]
+      }
+    ];
+
+    // =========================================================================
+    // 2. TRẠNG THÁI ỨNG DỤNG (STATE)
+    // =========================================================================
+    const STORAGE_KEY_CUSTOM = "eat_smart_custom_restaurants_v1";
+    const STORAGE_KEY_FAVS = "eat_smart_favorites_v1";
+
+    let restaurants = loadRestaurants();
+    let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || "[]"));
+    let compareIds = [];
+    let onlyFavs = false;
+    let userLocation = null; // { lat, lng } khi người dùng bấm Định vị
+
+    // Công thức Haversine tính khoảng cách thực tế (km)
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+    }
+
+    function getDistance(r) {
+      if (userLocation && typeof r.lat === "number" && typeof r.lng === "number") {
+        return haversineKm(userLocation.lat, userLocation.lng, r.lat, r.lng);
+      }
+      return r.distance;
+    }
+
+    function buildDirectionsUrl(r, mode = "driving") {
+      const dest =
+        typeof r.lat === "number" && typeof r.lng === "number"
+          ? `${r.lat},${r.lng}`
+          : encodeURIComponent(`${r.name}, ${r.address}`);
+      const originParam = userLocation ? `&origin=${userLocation.lat},${userLocation.lng}` : "";
+      return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${dest}&travelmode=${mode}`;
+    }
+
+    function buildEmbedMapUrl(r) {
+      const query =
+        typeof r.lat === "number" && typeof r.lng === "number"
+          ? `${r.lat},${r.lng}`
+          : `${r.name}, ${r.address}`;
+      return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=16&output=embed`;
+    }
+
+    const filters = {
+      search: "",
+      budget: "all",
+      maxDist: 10,
+      cuisine: "all",
+      meal: "all",
+      group: "all",
+      amenities: new Set(),
+      sort: "score",
+      weights: {
+        price: 4,
+        dist: 3,
+        rating: 5,
+        vibe: 3,
+        speed: 3
+      }
+    };
+
+    function loadRestaurants() {
+      try {
+        const custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM) || "[]");
+        return [...custom, ...DEFAULT_RESTAURANTS];
+      } catch {
+        return [...DEFAULT_RESTAURANTS];
+      }
+    }
+
+    function saveCustomRestaurant(item) {
+      const custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM) || "[]");
+      custom.unshift(item);
+      localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(custom));
+      restaurants = loadRestaurants();
+    }
+
+    function saveFavorites() {
+      localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify([...favorites]));
+      document.getElementById("favCount").textContent = favorites.size;
+    }
+
+    // =========================================================================
+    // 3. THUẬT TOÁN CHẤM ĐIỂM ĐA TIÊU CHÍ (WEIGHTED DECISION SCORING)
+    // =========================================================================
+    function matchBudget(price, budgetCode) {
+      if (budgetCode === "all") return true;
+      if (budgetCode === "1") return price < 50;
+      if (budgetCode === "2") return price >= 50 && price <= 120;
+      if (budgetCode === "3") return price > 120 && price <= 250;
+      if (budgetCode === "4") return price > 250;
+      return true;
+    }
+
+    function scoreRestaurant(r) {
+      const w = filters.weights;
+      const totalWeight = w.price + w.dist + w.rating + w.vibe + w.speed;
+
+      // Chuẩn hóa từng tiêu chí về thang 0 - 100
+      // Giá: càng rẻ so với mức 400k càng cao điểm (tối thiểu 25 điểm)
+      const priceScore = Math.max(25, Math.min(100, 105 - (r.price / 400) * 80));
+      // Khoảng cách: càng gần so với maxDist càng cao điểm
+      const dist = getDistance(r);
+      const distScore = Math.max(15, Math.min(100, 100 - (dist / Math.max(filters.maxDist, 1)) * 75));
+      // Đánh giá: 3.0 -> 40, 5.0 -> 100
+      const ratingScore = Math.max(0, Math.min(100, ((r.rating - 2.5) / 2.5) * 100));
+      // Không gian: 1 -> 20, 5 -> 100
+      const vibeScore = Math.max(20, Math.min(100, (r.vibe / 5) * 100));
+      // Tốc độ: 5 phút -> 100, 25 phút -> 20
+      const speedScore = Math.max(20, Math.min(100, 115 - r.waitMins * 3.8));
+
+      const weighted =
+        (priceScore * w.price +
+          distScore * w.dist +
+          ratingScore * w.rating +
+          vibeScore * w.vibe +
+          speedScore * w.speed) /
+        totalWeight;
+
+      return {
+        total: Math.round(weighted),
+        breakdown: {
+          price: Math.round(priceScore),
+          dist: Math.round(distScore),
+          rating: Math.round(ratingScore),
+          vibe: Math.round(vibeScore),
+          speed: Math.round(speedScore)
+        }
+      };
+    }
+
+    function getFilteredAndScored() {
+      const q = filters.search.trim().toLowerCase();
+
+      const filtered = restaurants.filter((r) => {
+        if (onlyFavs && !favorites.has(r.id)) return false;
+        if (q) {
+          const hay = `${r.name} ${r.dish} ${r.cuisine} ${r.address}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (!matchBudget(r.price, filters.budget)) return false;
+        if (getDistance(r) > filters.maxDist) return false;
+        if (filters.cuisine !== "all" && r.cuisine !== filters.cuisine) return false;
+        if (filters.meal !== "all" && !r.meals.includes(filters.meal)) return false;
+        if (filters.group !== "all" && !r.groups.includes(filters.group)) return false;
+        for (const am of filters.amenities) {
+          if (!r.amenities.includes(am)) return false;
+        }
+        return true;
+      });
+
+      const scored = filtered.map((r) => ({
+        ...r,
+        effectiveDistance: getDistance(r),
+        scoreData: scoreRestaurant(r)
+      }));
+
+      scored.sort((a, b) => {
+        switch (filters.sort) {
+          case "rating": return b.rating - a.rating;
+          case "distance": return a.effectiveDistance - b.effectiveDistance;
+          case "priceAsc": return a.price - b.price;
+          case "priceDesc": return b.price - a.price;
+          case "speed": return a.waitMins - b.waitMins;
+          default: return b.scoreData.total - a.scoreData.total;
+        }
+      });
+
+      return scored;
+    }
+
+    // =========================================================================
+    // 4. HIỂN THỊ GIAO DIỆN (RENDER)
+    // =========================================================================
+    function formatPrice(k) {
+      return `${k.toLocaleString("vi-VN")}k`;
+    }
+
+    function render() {
+      const list = getFilteredAndScored();
+      document.getElementById("resultCountNum").textContent = list.length;
+      document.getElementById("favCount").textContent = favorites.size;
+
+      const topPickEl = document.getElementById("topPickContainer");
+      const cardsEl = document.getElementById("cardsContainer");
+
+      if (list.length === 0) {
+        topPickEl.innerHTML = "";
+        cardsEl.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="emoji">🍽️</div>
+            <h3>Không tìm thấy quán nào khớp 100% bộ lọc hiện tại</h3>
+            <p>Thử tăng khoảng cách tối đa, bỏ bớt 1–2 tiện ích hoặc đặt lại bộ lọc để xem nhiều gợi ý hơn nhé!</p>
+            <button class="btn btn-primary" onclick="resetFilters()">🔄 Đặt lại bộ lọc</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Hiển thị Đề xuất số 1 (Top Pick) nếu đang sắp xếp theo độ phù hợp
+      const top = list[0];
+      const topReasons = [];
+      if (top.scoreData.breakdown.rating >= 80) topReasons.push("⭐ Đánh giá rất cao");
+      if (top.scoreData.breakdown.price >= 75) topReasons.push("💰 Giá hợp lý");
+      if (top.scoreData.breakdown.dist >= 75) topReasons.push("📍 Rất gần bạn");
+      if (top.scoreData.breakdown.speed >= 80) topReasons.push("⚡ Lên món nhanh");
+      if (top.scoreData.breakdown.vibe >= 85) topReasons.push("🛋️ Không gian đẹp");
+
+      topPickEl.innerHTML = `
+        <div class="top-pick">
+          <div class="top-pick-badge">🏆 Gợi ý số 1 cho bạn lúc này • Phù hợp ${top.scoreData.total}%</div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+            <div style="display:flex; gap:14px; align-items:center; flex:1; min-width:240px;">
+              <div class="card-icon" style="width:58px; height:58px; font-size:30px; background:#FFF; box-shadow:var(--shadow-sm);">${top.emoji}</div>
+              <div>
+                <h2 style="font-size:1.25rem; font-weight:800;">${top.name}</h2>
+                <div style="font-size:0.86rem; color:var(--text-muted); margin-top:2px;">
+                  ${top.cuisine} • <span class="card-address-link" onclick="openMapModal('${top.id}')" title="Nhấp để xem bản đồ &amp; chỉ đường">📍 ${top.address}</span> • ~${formatPrice(top.price)}/người • ${top.effectiveDistance} km • ⭐ ${top.rating}
+                </div>
+                <div style="font-size:0.86rem; margin-top:6px;">
+                  <strong>Nên thử:</strong> ${top.dish}
+                </div>
+                <div class="card-tags" style="margin-top:8px;">
+                  ${topReasons.map(t => `<span class="tag highlight">${t}</span>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="btn btn-primary" onclick="openMapModal('${top.id}')">🗺️ Xem bản đồ &amp; Đường đi</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleCompare('${top.id}')">
+                ${compareIds.includes(top.id) ? "✓ Đang so sánh" : "⚖️ Thêm so sánh"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render tất cả cards
+      cardsEl.innerHTML = list.map((r) => {
+        const isFav = favorites.has(r.id);
+        const isCmp = compareIds.includes(r.id);
+        const score = r.scoreData.total;
+        const bd = r.scoreData.breakdown;
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div class="card-icon">${r.emoji}</div>
+              <div class="card-title-wrap">
+                <div class="card-title">${r.name}</div>
+                <div class="card-sub">
+                  <span>${r.cuisine}</span> • <span class="card-address-link" onclick="openMapModal('${r.id}')" title="Nhấp để xem vị trí &amp; chỉ đường">📍 ${r.address}</span>
+                </div>
+              </div>
+              <div class="match-ring ${score < 70 ? "medium" : ""}">
+                <span class="match-score">${score}%</span>
+                <span class="match-label">Phù hợp</span>
+              </div>
+            </div>
+
+            <div class="card-metrics">
+              <div>
+                <div class="metric-val">${formatPrice(r.price)}</div>
+                <div class="metric-lbl">TB / người</div>
+              </div>
+              <div>
+                <div class="metric-val">${r.effectiveDistance} km</div>
+                <div class="metric-lbl">${userLocation ? "Từ vị trí bạn" : "Khoảng cách"}</div>
+              </div>
+              <div>
+                <div class="metric-val">⭐ ${r.rating}</div>
+                <div class="metric-lbl">~${r.waitMins} phút</div>
+              </div>
+            </div>
+
+            <div class="card-dish">
+              <strong>Món nổi bật:</strong> ${r.dish}
+            </div>
+
+            <div class="breakdown">
+              <div>
+                <span>Giá: ${bd.price}đ</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${bd.price}%"></div></div>
+              </div>
+              <div>
+                <span>Gần bạn: ${bd.dist}đ</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${bd.dist}%"></div></div>
+              </div>
+              <div>
+                <span>Không gian: ${bd.vibe}đ</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${bd.vibe}%"></div></div>
+              </div>
+              <div>
+                <span>Tốc độ: ${bd.speed}đ</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${bd.speed}%"></div></div>
+              </div>
+            </div>
+
+            <div class="card-tags">
+              ${r.meals.slice(0, 3).map(m => `<span class="tag">🕒 ${m}</span>`).join("")}
+              ${r.amenities.slice(0, 3).map(a => `<span class="tag">${a}</span>`).join("")}
+            </div>
+
+            <div class="card-footer">
+              <div style="display:flex; gap:6px;">
+                <button class="icon-btn ${isFav ? "active" : ""}" onclick="toggleFav('${r.id}')" title="Lưu yêu thích">
+                  ${isFav ? "❤️" : "🤍"}
+                </button>
+                <button class="icon-btn ${isCmp ? "active" : ""}" onclick="toggleCompare('${r.id}')" title="So sánh quán">
+                  ⚖️ ${isCmp ? "Đã chọn" : "So sánh"}
+                </button>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openMapModal('${r.id}')">🗺️ Đường đi →</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      updateCompareBar();
+    }
+
+    // =========================================================================
+    // 5. TƯƠNG TÁC NGƯỜI DÙNG (FILTERS, FAV, COMPARE, CHỐT QUÁN)
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    window.toggleFav = function (id) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast("Đã bỏ khỏi danh sách yêu thích");
+      } else {
+        favorites.add(id);
+        showToast("❤️ Đã lưu quán vào danh sách yêu thích!");
+      }
+      saveFavorites();
+      render();
+    };
+
+    window.toggleCompare = function (id) {
+      const idx = compareIds.indexOf(id);
+      if (idx >= 0) {
+        compareIds.splice(idx, 1);
+      } else {
+        if (compareIds.length >= 3) {
+          showToast("Chỉ có thể so sánh tối đa 3 quán cùng lúc!");
+          return;
+        }
+        compareIds.push(id);
+      }
+      render();
+    };
+
+    function updateCompareBar() {
+      const bar = document.getElementById("compareBar");
+      document.getElementById("compareCount").textContent = compareIds.length;
+      bar.classList.toggle("visible", compareIds.length > 0);
+    }
+
+    window.chooseRestaurant = function (id) {
+      const r = restaurants.find((x) => x.id === id);
+      if (!r) return;
+      showToast(`🎉 Đã chốt đơn: ${r.name} (${formatPrice(r.price)}/người • ${getDistance(r)} km)!`);
+    };
+
+    // =========================================================================
+    // 5B. ĐỊNH VỊ GPS & BẢN ĐỒ CHỈ ĐƯỜNG
+    // =========================================================================
+    document.getElementById("btnLocateMe").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Trình duyệt không hỗ trợ định vị GPS.");
+        return;
+      }
+      const btn = document.getElementById("btnLocateMe");
+      btn.textContent = "⏳ Đang định vị...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          btn.textContent = "📍 Đã định vị";
+          btn.classList.remove("btn-glass");
+          btn.classList.add("btn-located");
+          render();
+          showToast("📍 Đã cập nhật vị trí của bạn! Khoảng cách & đường đi đã được tính lại.");
+        },
+        () => {
+          btn.textContent = "📍 Định vị của tôi";
+          showToast("Không lấy được GPS (hãy cấp quyền vị trí). Bạn vẫn có thể xem bản đồ & chỉ đường bình thường!");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    window.openMapModal = function (id, travelMode = "driving") {
+      const r = restaurants.find((x) => x.id === id);
+      if (!r) return;
+      const dist = getDistance(r);
+      const driveMins = Math.max(3, Math.round((dist / 22) * 60)); // ~22 km/h nội thành
+      const walkMins = Math.max(4, Math.round((dist / 4.8) * 60)); // ~4.8 km/h đi bộ
+      const dirUrl = buildDirectionsUrl(r, travelMode);
+      const embedUrl = buildEmbedMapUrl(r);
+
+      document.getElementById("mapModalTitle").textContent = `${r.emoji} ${r.name}`;
+      document.getElementById("mapModalBody").innerHTML = `
+        <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
+          📍 <strong>Địa chỉ:</strong> ${r.address}
+        </div>
+        <div class="route-info-grid">
+          <div>
+            <div class="metric-val">${dist} km</div>
+            <div class="metric-lbl">${userLocation ? "Từ vị trí hiện tại" : "Khoảng cách ước tính"}</div>
+          </div>
+          <div>
+            <div class="metric-val">🛵 ~${driveMins} phút</div>
+            <div class="metric-lbl">Đi xe máy / ô tô</div>
+          </div>
+          <div>
+            <div class="metric-val">🚶 ~${walkMins} phút</div>
+            <div class="metric-lbl">Đi bộ</div>
+          </div>
+        </div>
+
+        <div class="map-frame-wrap">
+          <iframe src="${embedUrl}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+
+        <div style="font-size:0.82rem; font-weight:700; margin-top:10px;">Chọn phương tiện chỉ đường:</div>
+        <div class="route-modes">
+          <button class="chip ${travelMode === "two_wheeler" || travelMode === "driving" ? "active" : ""}" onclick="openMapModal('${r.id}', 'driving')">🛵 Xe máy / Ô tô</button>
+          <button class="chip ${travelMode === "walking" ? "active" : ""}" onclick="openMapModal('${r.id}', 'walking')">🚶 Đi bộ</button>
+          <button class="chip ${travelMode === "transit" ? "active" : ""}" onclick="openMapModal('${r.id}', 'transit')">🚌 Xe buýt</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:14px;">
+          <button class="btn btn-outline btn-sm" onclick="copyAddress('${r.address.replace(/'/g, "\\'")}')">📋 Sao chép địa chỉ</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="chooseRestaurant('${r.id}')">✅ Chốt quán này</button>
+            <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-decoration:none;">🧭 Mở chỉ đường Google Maps</a>
+          </div>
+        </div>
+      `;
+      openModal("mapModal");
+    };
+
+    window.copyAddress = function (addr) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(addr).then(() => showToast("📋 Đã sao chép địa chỉ: " + addr));
+      } else {
+        showToast("Địa chỉ: " + addr);
+      }
+    };
+
+    window.resetFilters = function () {
+      filters.search = "";
+      filters.budget = "all";
+      filters.maxDist = 10;
+      filters.cuisine = "all";
+      filters.meal = "all";
+      filters.group = "all";
+      filters.amenities.clear();
+      onlyFavs = false;
+
+      document.getElementById("searchInput").value = "";
+      document.getElementById("distanceRange").value = 10;
+      document.getElementById("distanceLabel").textContent = "10 km";
+      document.getElementById("budgetLabel").textContent = "Tất cả";
+      document.getElementById("btnToggleFavFilter").classList.remove("btn-primary");
+      document.getElementById("btnToggleFavFilter").classList.add("btn-glass");
+
+      ["budgetChips", "cuisineChips", "mealChips", "groupChips"].forEach((id) => {
+        document.querySelectorAll(`#${id} .chip`).forEach((c) => {
+          c.classList.toggle("active", c.dataset.val === "all");
+        });
+      });
+      document.querySelectorAll("#amenityChips .chip").forEach((c) => c.classList.remove("active-green"));
+
+      render();
+      showToast("Đã đặt lại toàn bộ bộ lọc");
+    };
+
+    // Single-select chip groups
+    function bindSingleChips(containerId, key, labelElId) {
+      document.getElementById(containerId).addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        filters[key] = chip.dataset.val;
+        document.querySelectorAll(`#${containerId} .chip`).forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        if (labelElId) {
+          document.getElementById(labelElId).textContent = chip.textContent;
+        }
+        render();
+      });
+    }
+
+    bindSingleChips("budgetChips", "budget", "budgetLabel");
+    bindSingleChips("cuisineChips", "cuisine");
+    bindSingleChips("mealChips", "meal");
+    bindSingleChips("groupChips", "group");
+
+    // Multi-select amenities
+    document.getElementById("amenityChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const val = chip.dataset.val;
+      if (filters.amenities.has(val)) {
+        filters.amenities.delete(val);
+        chip.classList.remove("active-green");
+      } else {
+        filters.amenities.add(val);
+        chip.classList.add("active-green");
+      }
+      render();
+    });
+
+    // Search & Distance & Sort
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      filters.search = e.target.value;
+      render();
+    });
+
+    document.getElementById("distanceRange").addEventListener("input", (e) => {
+      filters.maxDist = parseFloat(e.target.value);
+      document.getElementById("distanceLabel").textContent = `${filters.maxDist} km`;
+      render();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      filters.sort = e.target.value;
+      render();
+    });
+
+    document.getElementById("btnResetFilters").addEventListener("click", resetFilters);
+
+    document.getElementById("btnToggleFavFilter").addEventListener("click", () => {
+      onlyFavs = !onlyFavs;
+      const btn = document.getElementById("btnToggleFavFilter");
+      btn.classList.toggle("btn-primary", onlyFavs);
+      btn.classList.toggle("btn-glass", !onlyFavs);
+      render();
+    });
+
+    // Weights sliders
+    [
+      ["wPrice", "wPriceVal", "price"],
+      ["wDist", "wDistVal", "dist"],
+      ["wRating", "wRatingVal", "rating"],
+      ["wVibe", "wVibeVal", "vibe"],
+      ["wSpeed", "wSpeedVal", "speed"]
+    ].forEach(([inputId, valId, key]) => {
+      document.getElementById(inputId).addEventListener("input", (e) => {
+        const v = parseInt(e.target.value, 10);
+        filters.weights[key] = v;
+        document.getElementById(valId).textContent = v;
+        render();
+      });
+    });
+
+    // =========================================================================
+    // 6. SO SÁNH QUÁN (COMPARE MODAL)
+    // =========================================================================
+    document.getElementById("btnClearCompare").addEventListener("click", () => {
+      compareIds = [];
+      render();
+    });
+
+    document.getElementById("btnOpenCompare").addEventListener("click", () => {
+      if (compareIds.length < 2) {
+        showToast("Hãy chọn ít nhất 2 quán để so sánh nhé!");
+        return;
+      }
+      const items = compareIds
+        .map((id) => restaurants.find((r) => r.id === id))
+        .filter(Boolean)
+        .map((r) => ({ ...r, effectiveDistance: getDistance(r), scoreData: scoreRestaurant(r) }));
+
+      const bestScore = Math.max(...items.map((x) => x.scoreData.total));
+      const minPrice = Math.min(...items.map((x) => x.price));
+      const minDist = Math.min(...items.map((x) => x.effectiveDistance));
+      const maxRating = Math.max(...items.map((x) => x.rating));
+      const minWait = Math.min(...items.map((x) => x.waitMins));
+
+      const html = `
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Tiêu chí</th>
+              ${items.map((r) => `<td><strong style="font-size:1rem;">${r.emoji} ${r.name}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${r.cuisine}</div></td>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>🎯 Điểm phù hợp</th>
+              ${items.map((r) => `<td class="${r.scoreData.total === bestScore ? "compare-best" : ""}">${r.scoreData.total}% ${r.scoreData.total === bestScore ? "🏆" : ""}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>💰 Giá TB / người</th>
+              ${items.map((r) => `<td class="${r.price === minPrice ? "compare-best" : ""}">${formatPrice(r.price)} ${r.price === minPrice ? "(Rẻ nhất)" : ""}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>📍 Khoảng cách</th>
+              ${items.map((r) => `<td class="${r.effectiveDistance === minDist ? "compare-best" : ""}">${r.effectiveDistance} km ${r.effectiveDistance === minDist ? "(Gần nhất)" : ""}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>⭐ Đánh giá</th>
+              ${items.map((r) => `<td class="${r.rating === maxRating ? "compare-best" : ""}">⭐ ${r.rating}/5</td>`).join("")}
+            </tr>
+            <tr>
+              <th>⚡ Thời gian chờ</th>
+              ${items.map((r) => `<td class="${r.waitMins === minWait ? "compare-best" : ""}">~${r.waitMins} phút</td>`).join("")}
+            </tr>
+            <tr>
+              <th>🛋️ Không gian</th>
+              ${items.map((r) => `<td>${r.vibe}/5</td>`).join("")}
+            </tr>
+            <tr>
+              <th>🍽️ Món nổi bật</th>
+              ${items.map((r) => `<td>${r.dish}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>✨ Tiện ích</th>
+              ${items.map((r) => `<td>${r.amenities.join(", ") || "Cơ bản"}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>Quyết định</th>
+              ${items.map((r) => `<td><button class="btn btn-primary btn-sm" onclick="closeModal('compareModal'); openMapModal('${r.id}');">🗺️ Xem đường đi</button></td>`).join("")}
+            </tr>
+          </tbody>
+        </table>
+      `;
+      document.getElementById("compareTableWrap").innerHTML = html;
+      openModal("compareModal");
+    });
+
+    // =========================================================================
+    // 7. VÒNG QUAY MAY MẮN (CANVAS WHEEL)
+    // =========================================================================
+    let wheelItems = [];
+    let currentAngle = 0;
+    let isSpinning = false;
+    const WHEEL_COLORS = ["#E85D3F", "#F4A261", "#2D6A4F", "#457B9D", "#E76F51", "#2A9D8F", "#D97706", "#6D597A"];
+
+    function drawWheel(angle) {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (wheelItems.length === 0) return;
+
+      const slice = (Math.PI * 2) / wheelItems.length;
+
+      wheelItems.forEach((item, i) => {
+        const start = angle + i * slice;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Label
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 15px 'Be Vietnam Pro', sans-serif";
+        const shortName = item.name.length > 18 ? item.name.slice(0, 17) + "…" : item.name;
+        ctx.fillText(`${item.emoji} ${shortName}`, radius - 18, 5);
+        ctx.restore();
+      });
+
+      // Center cap
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#E85D3F";
+      ctx.stroke();
+    }
+
+    document.getElementById("btnOpenWheel").addEventListener("click", () => {
+      const filtered = getFilteredAndScored();
+      if (filtered.length === 0) {
+        showToast("Không có quán nào để quay! Hãy nới lỏng bộ lọc trước.");
+        return;
+      }
+      wheelItems = filtered.slice(0, 8);
+      document.getElementById("wheelResult").classList.remove("show");
+      currentAngle = 0;
+      drawWheel(currentAngle);
+      openModal("wheelModal");
+    });
+
+    document.getElementById("btnSpin").addEventListener("click", () => {
+      if (isSpinning || wheelItems.length === 0) return;
+      isSpinning = true;
+      document.getElementById("wheelResult").classList.remove("show");
+
+      const spinDuration = 3400;
+      const extraRotation = (Math.PI * 2) * (5 + Math.random() * 3);
+      const startAngle = currentAngle;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / spinDuration, 1);
+        // Ease out cubic
+        const ease = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + extraRotation * ease;
+        drawWheel(currentAngle);
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          // Pointer ở đỉnh trên (-PI/2)
+          const slice = (Math.PI * 2) / wheelItems.length;
+          const normalized = (((-Math.PI / 2 - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const winnerIdx = Math.floor(normalized / slice) % wheelItems.length;
+          const winner = wheelItems[winnerIdx];
+
+          const resEl = document.getElementById("wheelResult");
+          resEl.innerHTML = `
+            <div style="font-size:0.82rem; font-weight:700; color:var(--primary); text-transform:uppercase;">🎉 Vũ trụ đã chọn giúp bạn:</div>
+            <div style="font-size:1.25rem; font-weight:800; margin:4px 0;">${winner.emoji} ${winner.name}</div>
+            <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">
+              ~${formatPrice(winner.price)}/người • ${winner.effectiveDistance} km • ⭐ ${winner.rating} • ${winner.dish}
+            </div>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="closeModal('wheelModal'); openMapModal('${winner.id}');">🗺️ Xem bản đồ &amp; Đường đi</button>
+              <button class="btn btn-outline btn-sm" onclick="chooseRestaurant('${winner.id}'); closeModal('wheelModal');">✅ Chốt đi ăn ngay!</button>
+            </div>
+          `;
+          resEl.classList.add("show");
+        }
+      }
+      requestAnimationFrame(animate);
+    });
+
+    // =========================================================================
+    // 8. THÊM QUÁN MỚI (ADD MODAL)
+    // =========================================================================
+    document.getElementById("btnOpenAdd").addEventListener("click", () => openModal("addModal"));
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newItem = {
+        id: "custom_" + Date.now(),
+        name: document.getElementById("fName").value.trim(),
+        emoji: document.getElementById("fEmoji").value.trim() || "🍽️",
+        cuisine: document.getElementById("fCuisine").value,
+        price: parseInt(document.getElementById("fPrice").value, 10) || 50,
+        distance: parseFloat(document.getElementById("fDist").value) || 1.0,
+        rating: Math.min(5, Math.max(1, parseFloat(document.getElementById("fRating").value) || 4.5)),
+        waitMins: parseInt(document.getElementById("fWait").value, 10) || 10,
+        vibe: parseInt(document.getElementById("fVibe").value, 10) || 4,
+        dish: document.getElementById("fDish").value.trim() || "Món đặc trưng của quán",
+        address: document.getElementById("fAddress").value.trim() || "Quán bạn tự thêm",
+        meals: ["Sáng", "Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Hẹn hò", "Nhóm bạn", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Gửi xe miễn phí"]
+      };
+      saveCustomRestaurant(newItem);
+      e.target.reset();
+      closeModal("addModal");
+      render();
+      showToast(`✅ Đã thêm quán "${newItem.name}" vào danh sách!`);
+    });
+
+    // =========================================================================
+    // 9. TIỆN ÍCH MODAL
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    // Khởi chạy lần đầu
+    render();
+  </script>
+</body>
+</html>
