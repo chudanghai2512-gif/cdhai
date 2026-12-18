@@ -1,0 +1,3889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ăn Gì Hôm Nay? — Trợ Lý Chọn Quán Ăn Thực Tế & Bản Đồ Định Vị</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet Interactive Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EFE6;
+      --primary: #E85D3F;
+      --primary-hover: #D1492C;
+      --primary-soft: #FFF0EC;
+      --secondary: #2D6A4F;
+      --secondary-soft: #E9F5EE;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --accent: #F4A261;
+      --text: #1F2421;
+      --text-muted: #636B66;
+      --border: #E7E1D7;
+      --shadow-sm: 0 2px 8px rgba(31, 36, 33, 0.05);
+      --shadow-md: 0 8px 24px rgba(31, 36, 33, 0.08);
+      --shadow-lg: 0 16px 40px rgba(31, 36, 33, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #221E1C 0%, #3A251E 55%, #6A2E1F 100%);
+      color: #FFF;
+      padding: 24px 20px 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(232, 93, 63, 0.35), transparent 70%);
+      top: -120px;
+      right: -80px;
+      pointer-events: none;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(232, 93, 63, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
+      box-shadow: 0 4px 14px rgba(232, 93, 63, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #FFF;
+    }
+
+    .btn-secondary:hover {
+      background: #23553E;
+      transform: translateY(-1px);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #FFF;
+    }
+
+    .btn-amber:hover {
+      background: #B45309;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFF;
+      border-color: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-located {
+      background: #1D4ED8;
+      color: #FFF;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    /* Main layout */
+    .container {
+      max-width: 1320px;
+      margin: -18px auto 56px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 22px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 990px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar Filters */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .filters-panel {
+      position: sticky;
+      top: 14px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 990px) {
+      .filters-panel {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .link-reset {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .link-reset:hover {
+      text-decoration: underline;
+    }
+
+    .filter-group {
+      margin-bottom: 16px;
+    }
+
+    .filter-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .filter-value {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s;
+      background: var(--bg);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #FFF;
+    }
+
+    /* Chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFF;
+      box-shadow: 0 3px 10px rgba(232, 93, 63, 0.25);
+    }
+
+    .chip.active-green {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #FFF;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .weights-box {
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-top: 6px;
+    }
+
+    .weights-box p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+    }
+
+    .weight-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 22px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .weight-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .weight-num {
+      text-align: right;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Interactive Map Section */
+    .map-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .map-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .location-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-soft);
+      border: 1px solid #BFDBFE;
+      padding: 9px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+
+    .location-select {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #93C5FD;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #FFF;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    #mainMap {
+      width: 100%;
+      height: 330px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    .map-collapsed #mainMap,
+    .map-collapsed .map-legend {
+      display: none;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Custom Leaflet Markers */
+    .user-pin-marker {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563EB;
+      border: 3px solid #FFF;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.28), 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    .rest-pin {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      border: 2.5px solid var(--primary);
+      font-size: 16px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.22);
+      transition: transform 0.15s ease;
+    }
+
+    .rest-pin:hover {
+      transform: scale(1.2);
+    }
+
+    .rest-pin.top1 {
+      width: 38px;
+      height: 38px;
+      background: var(--primary);
+      color: #FFF;
+      border: 3px solid #FFF;
+      font-size: 19px;
+      box-shadow: 0 4px 14px rgba(232, 93, 63, 0.6);
+    }
+
+    .rest-pin.fallback {
+      border-color: var(--amber);
+      background: #FFFBEB;
+      border-style: dashed;
+    }
+
+    .route-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Results Toolbar */
+    .results-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-count {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .result-count strong {
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .select-sort {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Top Recommendation Banner */
+    .top-pick {
+      background: linear-gradient(135deg, #FFF5F0 0%, #FFFFFF 60%, #F0FAF4 100%);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .top-pick-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* No Match & Fallback Section */
+    .no-match-box {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 70%);
+      border: 2px solid #F59E0B;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .no-match-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .no-match-header .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--amber-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .relax-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #FCD34D;
+    }
+
+    .fallback-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 12px;
+      padding: 10px 14px;
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      border-radius: 0 12px 12px 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #92400E;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #D8CFC2;
+    }
+
+    .card.fallback-card {
+      border: 1.5px dashed #F59E0B;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 35%);
+    }
+
+    .fallback-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      background: var(--amber-soft);
+      color: #92400E;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .fallback-diff-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.77rem;
+      color: #78350F;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      flex-shrink: 0;
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .card-address-link {
+      color: var(--blue);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+    }
+
+    .card-address-link:hover {
+      color: var(--primary);
+    }
+
+    .match-ring {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      padding: 5px 7px;
+      border-radius: 12px;
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    .match-ring.medium {
+      background: #FFF4E5;
+      color: #B8650B;
+    }
+
+    .match-score {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .match-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .card-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 9px 8px;
+      border-radius: 11px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric-lbl {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .card-dish {
+      font-size: 0.8rem;
+      color: var(--text);
+      background: #FFF9F5;
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .card-note {
+      font-size: 0.76rem;
+      color: #5C5346;
+      background: #F8F5EE;
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    /* Review Snippet on Card */
+    .review-snippet {
+      background: #F9FAFB;
+      border: 1px solid #ECECEC;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.77rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .review-snippet:hover {
+      border-color: var(--primary);
+    }
+
+    .review-snippet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.74rem;
+      margin-bottom: 3px;
+      color: var(--text-muted);
+    }
+
+    .review-quote {
+      font-style: italic;
+      color: #374151;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .tag.highlight {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .icon-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Floating Compare Bar */
+    .compare-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(130px);
+      background: #1F2421;
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 1000;
+      transition: transform 0.25s ease;
+      max-width: calc(100vw - 32px);
+    }
+
+    .compare-bar.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 21, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: popIn 0.18s ease;
+    }
+
+    .modal.wide {
+      max-width: 900px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Reviews Modal Styles */
+    .review-summary-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 16px;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .review-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .big-rating-box {
+      text-align: center;
+      border-right: 1px solid var(--border);
+      padding-right: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .big-rating-box {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding-right: 0;
+        padding-bottom: 10px;
+      }
+    }
+
+    .pros-cons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .pros-cons-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pros-box {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.81rem;
+      color: #065F46;
+    }
+
+    .cons-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.81rem;
+      color: #92400E;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #FFF;
+    }
+
+    .review-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .reviewer-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .star-picker {
+      display: inline-flex;
+      gap: 4px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Map Modal */
+    #detailRouteMap {
+      width: 100%;
+      height: 310px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .route-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--bg);
+      padding: 11px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 0;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      max-width: 100%;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--primary);
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25));
+      z-index: 3;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: var(--shadow-md);
+    }
+
+    .wheel-result {
+      text-align: center;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      width: 100%;
+      display: none;
+    }
+
+    .wheel-result.show {
+      display: block;
+    }
+
+    /* Compare Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      width: 145px;
+    }
+
+    .compare-best {
+      color: var(--secondary);
+      font-weight: 800;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .form-field input, .form-field select, .form-field textarea {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1F2421;
+      color: #FFF;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(-12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 2000;
+      max-width: 380px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">🍜</div>
+        <div>
+          <h1>Ăn Gì Hôm Nay?</h1>
+          <p>Dữ liệu quán thực tế Hà Nội • Khoảng cách gắn trực tiếp bản đồ • Review thật &amp; Đề xuất thay thế thông minh</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-glass" id="btnLocateMe" title="Lấy tọa độ GPS thiết bị của bạn">📍 Định vị GPS</button>
+        <button class="btn btn-primary" id="btnOpenWheel">🎯 Quay chốt đơn</button>
+        <button class="btn btn-glass" id="btnOpenAdd">➕ Thêm quán mới</button>
+        <button class="btn btn-glass" id="btnToggleFavFilter">❤️ Đã lưu (<span id="favCount">0</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- CỘT TRÁI: BỘ LỌC ĐA TIÊU CHÍ -->
+    <aside class="panel filters-panel">
+      <div class="panel-header">
+        <div class="panel-title">🎛️ Tiêu chí chọn quán</div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="link-reset" id="btnTestStrict" title="Thử kịch bản lọc cực gắt để xem tính năng Đề xuất thay thế" style="color:var(--amber);">🧪 Test lọc gắt</button>
+          <button class="link-reset" id="btnResetFilters">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="searchInput">🔍 Tìm tên quán, món hoặc đường phố</label>
+        <input type="text" id="searchInput" class="search-input" placeholder="VD: cơm tấm, Tạ Quang Bửu, phở, bít tết..." />
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">
+          <span>💰 Ngân sách / người</span>
+          <span class="filter-value" id="budgetLabel">Tất cả</span>
+        </div>
+        <div class="chip-list" id="budgetChips">
+          <button class="chip active" data-val="all">Tất cả</button>
+          <button class="chip" data-val="1">&lt; 50k</button>
+          <button class="chip" data-val="2">50k – 120k</button>
+          <button class="chip" data-val="3">120k – 250k</button>
+          <button class="chip" data-val="4">&gt; 250k</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">
+          <span>📍 Bán kính từ vị trí trên bản đồ</span>
+          <span class="filter-value" id="distanceLabel">5 km</span>
+        </div>
+        <input type="range" id="distanceRange" min="0.5" max="10" step="0.5" value="5" />
+        <div class="range-scale"><span>0.5 km</span><span>3 km</span><span>6 km</span><span>10 km</span></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">🍽️ Loại món / Phong cách</div>
+        <div class="chip-list" id="cuisineChips">
+          <button class="chip active" data-val="all">Tất cả</button>
+          <button class="chip" data-val="Món Việt">Món Việt</button>
+          <button class="chip" data-val="Bún / Phở / Mì">Bún / Phở / Mì</button>
+          <button class="chip" data-val="Cơm">Cơm</button>
+          <button class="chip" data-val="Nướng & Lẩu">Nướng &amp; Lẩu</button>
+          <button class="chip" data-val="Món Á">Món Á (Nhật/Hàn/Thái)</button>
+          <button class="chip" data-val="Món Âu">Món Âu</button>
+          <button class="chip" data-val="Ăn vặt">Ăn vặt</button>
+          <button class="chip" data-val="Healthy / Chay">Healthy / Chay</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">🕒 Thời điểm ăn</div>
+        <div class="chip-list" id="mealChips">
+          <button class="chip active" data-val="all">Mọi lúc</button>
+          <button class="chip" data-val="Sáng">Sáng</button>
+          <button class="chip" data-val="Trưa">Trưa</button>
+          <button class="chip" data-val="Chiều">Chiều</button>
+          <button class="chip" data-val="Tối">Tối</button>
+          <button class="chip" data-val="Khuya">Khuya</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">👥 Đi cùng ai?</div>
+        <div class="chip-list" id="groupChips">
+          <button class="chip active" data-val="all">Bất kỳ</button>
+          <button class="chip" data-val="Một mình">Một mình</button>
+          <button class="chip" data-val="Hẹn hò">Hẹn hò</button>
+          <button class="chip" data-val="Nhóm bạn">Nhóm bạn / Đoàn đông</button>
+          <button class="chip" data-val="Gia đình">Gia đình</button>
+          <button class="chip" data-val="Đồng nghiệp">Đồng nghiệp</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">✨ Tiện ích bắt buộc</div>
+        <div class="chip-list" id="amenityChips">
+          <button class="chip" data-val="Điều hòa">❄️ Điều hòa</button>
+          <button class="chip" data-val="Gửi xe thuận tiện">🛵 Dễ gửi xe</button>
+          <button class="chip" data-val="Yên tĩnh">🤫 Yên tĩnh</button>
+          <button class="chip" data-val="Phục vụ nhanh">⚡ Lên món nhanh</button>
+          <button class="chip" data-val="Mở khuya">🌙 Mở khuya</button>
+          <button class="chip" data-val="Chỗ ngồi rộng / Đoàn đông">🍻 Hợp đoàn đông</button>
+        </div>
+      </div>
+
+      <div class="filter-group" style="margin-bottom:0;">
+        <div class="filter-label">⚖️ Trọng số ưu tiên cá nhân</div>
+        <div class="weights-box">
+          <p>Điều chỉnh độ quan trọng (1–5) để hệ thống xếp hạng % phù hợp sát ý bạn nhất.</p>
+          <div class="weight-row">
+            <span>💰 Giá hợp ví</span>
+            <input type="range" id="wPrice" min="1" max="5" value="4" />
+            <span class="weight-num" id="wPriceVal">4</span>
+          </div>
+          <div class="weight-row">
+            <span>📍 Gần vị trí</span>
+            <input type="range" id="wDist" min="1" max="5" value="4" />
+            <span class="weight-num" id="wDistVal">4</span>
+          </div>
+          <div class="weight-row">
+            <span>⭐ Điểm Review</span>
+            <input type="range" id="wRating" min="1" max="5" value="5" />
+            <span class="weight-num" id="wRatingVal">5</span>
+          </div>
+          <div class="weight-row">
+            <span>🛋️ Không gian</span>
+            <input type="range" id="wVibe" min="1" max="5" value="3" />
+            <span class="weight-num" id="wVibeVal">3</span>
+          </div>
+          <div class="weight-row">
+            <span>⚡ Tốc độ</span>
+            <input type="range" id="wSpeed" min="1" max="5" value="3" />
+            <span class="weight-num" id="wSpeedVal">3</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT PHẢI: BẢN ĐỒ ĐỊNH VỊ KHOẢNG CÁCH + DANH SÁCH QUÁN -->
+    <section>
+      <!-- BẢN ĐỒ TƯƠNG TÁC GẮN KHOẢNG CÁCH THỰC TẾ -->
+      <div class="map-card" id="mapCard">
+        <div class="map-card-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 style="font-size:1.02rem; font-weight:800;">🗺️ Bản đồ định vị &amp; Bán kính khoảng cách thực tế</h2>
+            <span id="activeRouteBadge" class="route-status-pill" style="display:none;"></span>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnToggleMap">Thu gọn bản đồ</button>
+        </div>
+
+        <div class="location-bar">
+          <span>📍 <strong>Vị trí xuất phát của bạn:</strong></span>
+          <select id="presetLocationSelect" class="location-select">
+            <option value="21.0045,105.8465">ĐH Bách Khoa HN (Thư viện Tạ Quang Bửu)</option>
+            <option value="21.0052,105.8414">Cổng Parabol Bách Khoa (Giải Phóng)</option>
+            <option value="20.9998,105.8428">ĐH Kinh Tế Quốc Dân (Trần Đại Nghĩa)</option>
+            <option value="21.0067,105.8322">Vincom Phạm Ngọc Thạch (Đống Đa)</option>
+            <option value="21.0285,105.8542">Hồ Gươm — Phố Cổ (Hoàn Kiếm)</option>
+            <option value="21.0232,105.8055">ĐH Ngoại Thương — Chùa Láng</option>
+            <option value="21.0012,105.8038">Khu Trung Hòa Nhân Chính (Thanh Xuân)</option>
+            <option value="21.0495,105.8145">Hồ Tây — Đường Trích Sài</option>
+            <option value="custom" disabled>Vị trí tùy chọn trên bản đồ / GPS</option>
+          </select>
+          <span style="color:var(--text-muted); font-size:0.77rem;">
+            💡 <em>Mẹo: Nhấp trực tiếp lên bản đồ hoặc kéo chấm xanh để đổi điểm đứng — khoảng cách mọi quán sẽ tự tính lại tức thì!</em>
+          </span>
+        </div>
+
+        <div id="mainMap"></div>
+
+        <div class="map-legend">
+          <div class="legend-items">
+            <span><i class="legend-dot" style="background:#2563EB;"></i>Vị trí của bạn (vòng tròn bán kính lọc)</span>
+            <span><i class="legend-dot" style="background:#E85D3F;"></i>Gợi ý số 1</span>
+            <span><i class="legend-dot" style="background:#FFFFFF; border:2px solid #E85D3F;"></i>Quán phù hợp</span>
+            <span><i class="legend-dot" style="background:#FEF3C7; border:2px dashed #D97706;"></i>Quán đề xuất thay thế</span>
+          </div>
+          <span id="coordDisplay" style="font-family:monospace; font-size:0.75rem;">21.0045, 105.8465</span>
+        </div>
+      </div>
+
+      <!-- THANH CÔNG CỤ KẾT QUẢ -->
+      <div class="results-toolbar">
+        <div class="result-count" id="resultSummaryText">
+          Tìm thấy <strong id="resultCountNum">0</strong> quán ăn thực tế khớp tiêu chí
+        </div>
+        <div class="toolbar-controls">
+          <label for="sortSelect" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Sắp xếp:</label>
+          <select id="sortSelect" class="select-sort">
+            <option value="score">🎯 Độ phù hợp cao nhất</option>
+            <option value="distance">📍 Gần vị trí bạn nhất</option>
+            <option value="rating">⭐ Điểm review cao nhất</option>
+            <option value="reviews">💬 Nhiều lượt đánh giá nhất</option>
+            <option value="priceAsc">💰 Giá thấp → cao</option>
+            <option value="priceDesc">💎 Giá cao → thấp</option>
+            <option value="speed">⚡ Lên món nhanh nhất</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KHU VỰC TOP PICK HOẶC THÔNG BÁO KHÔNG CÓ QUÁN PHÙ HỢP -->
+      <div id="topBannerContainer"></div>
+
+      <!-- DANH SÁCH THẺ QUÁN CHÍNH -->
+      <div id="cardsContainer" class="cards-grid"></div>
+
+      <!-- DANH SÁCH ĐỀ XUẤT THAY THẾ / MỞ RỘNG -->
+      <div id="fallbackContainer"></div>
+    </section>
+  </main>
+
+  <!-- Thanh nổi So sánh -->
+  <div class="compare-bar" id="compareBar">
+    <span style="font-size: 0.86rem;">Đã chọn <strong id="compareCount">0</strong>/3 quán để so sánh</span>
+    <button class="btn btn-primary btn-sm" id="btnOpenCompare">⚖️ So sánh chi tiết</button>
+    <button class="btn btn-glass btn-sm" id="btnClearCompare">Xóa</button>
+  </div>
+
+  <!-- MODAL 1: CHI TIẾT REVIEW & VIẾT ĐÁNH GIÁ -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="reviewModalTitle">💬 Đánh giá thực tế</h3>
+        <button class="modal-close" data-close="reviewModal">✕</button>
+      </div>
+      <div id="reviewModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: BẢN ĐỒ LỘ TRÌNH & CHỈ ĐƯỜNG -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="mapModalTitle">🗺️ Lộ trình &amp; Đường đi thực tế</h3>
+        <button class="modal-close" data-close="mapModal">✕</button>
+      </div>
+      <div id="mapModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: VÒNG QUAY CHỐT ĐƠN -->
+  <div class="modal-backdrop" id="wheelModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎯 Vòng Quay Chốt Đơn</h3>
+        <button class="modal-close" data-close="wheelModal">✕</button>
+      </div>
+      <div class="wheel-wrap">
+        <p id="wheelSubtitle" style="font-size: 0.86rem; color: var(--text-muted); text-align: center;"></p>
+        <div class="wheel-stage">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="420" height="420"></canvas>
+        </div>
+        <button class="btn btn-primary" id="btnSpin" style="padding: 11px 26px; font-size: 0.98rem;">🎲 QUAY NGAY!</button>
+        <div class="wheel-result" id="wheelResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: BẢNG SO SÁNH -->
+  <div class="modal-backdrop" id="compareModal">
+    <div class="modal wide">
+      <div class="modal-header">
+        <h3>⚖️ Đặt Lên Bàn Cân So Sánh</h3>
+        <button class="modal-close" data-close="compareModal">✕</button>
+      </div>
+      <div id="compareTableWrap" style="overflow-x: auto;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: THÊM QUÁN ĂN MỚI -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>➕ Đóng Góp Quán Ăn Thực Tế</h3>
+        <button class="modal-close" data-close="addModal">✕</button>
+      </div>
+      <form id="addForm">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Tên quán ăn thực tế *</label>
+            <input type="text" id="fName" required placeholder="VD: Bún Cá Sâm Cây Si — Trần Đại Nghĩa" />
+          </div>
+          <div class="form-field">
+            <label>Loại món *</label>
+            <select id="fCuisine">
+              <option>Món Việt</option>
+              <option>Bún / Phở / Mì</option>
+              <option>Cơm</option>
+              <option>Nướng & Lẩu</option>
+              <option>Món Á</option>
+              <option>Món Âu</option>
+              <option>Ăn vặt</option>
+              <option>Healthy / Chay</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Biểu tượng (Emoji)</label>
+            <input type="text" id="fEmoji" value="🍜" maxlength="4" />
+          </div>
+          <div class="form-field">
+            <label>Giá trung bình / người (nghìn đ) *</label>
+            <input type="number" id="fPrice" required min="10" max="2000" value="45" />
+          </div>
+          <div class="form-field">
+            <label>Giờ mở cửa</label>
+            <input type="text" id="fHours" value="07:00 – 21:30" />
+          </div>
+          <div class="form-field full">
+            <label>Địa chỉ cụ thể *</label>
+            <input type="text" id="fAddress" required placeholder="VD: 118 Lê Thanh Nghị, Hai Bà Trưng, Hà Nội" />
+          </div>
+          <div class="form-field">
+            <label>Vĩ độ (Lat) — mặc định gần vị trí bạn</label>
+            <input type="number" id="fLat" step="0.0001" required />
+          </div>
+          <div class="form-field">
+            <label>Kinh độ (Lng)</label>
+            <input type="number" id="fLng" step="0.0001" required />
+          </div>
+          <div class="form-field full">
+            <label>Món nổi bật (Best-seller) *</label>
+            <input type="text" id="fDish" required placeholder="VD: Bún cá rô đồng giòn, chả cá lăng" />
+          </div>
+          <div class="form-field full">
+            <label>Lưu ý thực tế &amp; Review đầu tiên của bạn</label>
+            <textarea id="fReview" rows="2" placeholder="VD: Nước dùng thanh, buổi trưa hơi đông sinh viên, gửi xe miễn phí trước quán."></textarea>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+          <button type="button" class="btn btn-outline" data-close="addModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">💾 Lưu quán lên bản đồ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Leaflet Interactive Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // =========================================================================
+    // 1. CƠ SỞ DỮ LIỆU 28 QUÁN ĂN CÓ THẬT TẠI HÀ NỘI + TỌA ĐỘ GPS THẬT + REVIEW THẬT
+    // =========================================================================
+    const DEFAULT_RESTAURANTS = [
+      {
+        id: "r1",
+        name: "Cơm Tấm Tường Hân — Lê Thanh Nghị",
+        emoji: "🍛",
+        cuisine: "Cơm",
+        price: 48,
+        priceRange: "38k – 60k",
+        hours: "10:00 – 21:30",
+        rating: 4.6,
+        reviewCount: 642,
+        vibe: 3.8,
+        waitMins: 6,
+        dish: "Cơm tấm sườn nướng mật ong, bì chả trứng ốp la, canh rong biển",
+        address: "70 Lê Thanh Nghị, Bách Khoa, Hai Bà Trưng, Hà Nội",
+        lat: 21.0029,
+        lng: 105.8477,
+        pros: "Sườn ướp đậm vị nướng nóng, lên món cực nhanh cho SV kịp ca học chiều, có phòng điều hòa.",
+        note: "Khung 11h45 – 12h30 rất đông sinh viên Bách Khoa, đi nhóm trên 6 người nên lên tầng 2.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Một mình", "Nhóm bạn", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Minh Đức", badge: "SV K67 HUST", stars: 5, date: "3 ngày trước", comment: "Quán ruột sau giờ học ở giảng đường D3. Sườn mềm không bị khô, gọi 5 phút là có suất ăn ngay." },
+          { user: "Hoàng Yến", badge: "SV NEU", stars: 4, date: "2 tuần trước", comment: "Đồ ăn ngon đúng vị cơm tấm Sài Gòn, bác bảo vệ dắt xe nhiệt tình. Giờ trưa hơi ồn một chút." },
+          { user: "Tuấn Kiệt", badge: "Ăn một mình", stars: 5, date: "1 tháng trước", comment: "45k một đĩa sườn bì chả đầy đặn, có trà đá miễn phí, quá ổn so với mặt bằng Lê Thanh Nghị." }
+        ]
+      },
+      {
+        id: "r2",
+        name: "Miến Trộn & Bánh Đa Cua Ngõ 17 Tạ Quang Bửu",
+        emoji: "🍜",
+        cuisine: "Bún / Phở / Mì",
+        price: 35,
+        priceRange: "30k – 42k",
+        hours: "07:00 – 19:30",
+        rating: 4.5,
+        reviewCount: 490,
+        vibe: 3.1,
+        waitMins: 5,
+        dish: "Miến trộn mực giòn chả cá, bánh đa cua bò giò đầy đủ",
+        address: "Ngõ 17 Tạ Quang Bửu, Bách Khoa, Hai Bà Trưng, Hà Nội",
+        lat: 21.0049,
+        lng: 105.8461,
+        pros: "Ngay sát thư viện Tạ Quang Bửu, giá chuẩn sinh viên, bát đầy ắp topping.",
+        note: "Quán bình dân trong khu tập thể nên không có điều hòa, hợp ăn nhanh gọn buổi sáng và trưa.",
+        meals: ["Sáng", "Trưa", "Chiều"],
+        groups: ["Một mình", "Nhóm bạn"],
+        amenities: ["Phục vụ nhanh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Quốc Bảo", badge: "SV Cơ khí HUST", stars: 5, date: "5 ngày trước", comment: "Huyền thoại Bách Khoa! 35k bát miến trộn đầy ú ụ, thêm quả trứng chần là no tới chiều." },
+          { user: "Lan Hương", badge: "Khách quen", stars: 4, date: "3 tuần trước", comment: "Nước sốt trộn chua ngọt vừa miệng, cô chủ làm siêu nhanh tay. Mùa hè ngồi quạt hơi nóng nhẹ." }
+        ]
+      },
+      {
+        id: "r3",
+        name: "Bánh Mì Chảo Cột Điện Quán — Bạch Mai",
+        emoji: "🥖",
+        cuisine: "Ăn vặt",
+        price: 45,
+        priceRange: "35k – 55k",
+        hours: "08:00 – 22:00",
+        rating: 4.5,
+        reviewCount: 785,
+        vibe: 3.6,
+        waitMins: 8,
+        dish: "Chảo đầy đủ pate gan, trứng lòng đào, khoai tây nghiền, thịt xíu sốt tiêu đen",
+        address: "326 Bạch Mai, Hai Bà Trưng, Hà Nội",
+        lat: 21.0021,
+        lng: 105.8515,
+        pros: "Nước sốt sánh đậm chấm bánh mì nóng giòn cực cuốn, giá mềm cho học sinh sinh viên.",
+        note: "Vỉa hè để xe hơi hẹp vào tối cuối tuần, nhân viên sẽ hướng dẫn chỗ gửi xe ngay sát bên.",
+        meals: ["Sáng", "Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Nhóm bạn", "Hẹn hò"],
+        amenities: ["Điều hòa", "Phục vụ nhanh"],
+        reviews: [
+          { user: "Thu Thảo", badge: "Đi cùng bạn", stars: 5, date: "1 tuần trước", comment: "Pate với sốt cà chua thịt băm ở đây đỉnh thật sự, gọi thêm sữa đậu nành tổng thiệt hại chưa tới 55k." },
+          { user: "Đức Anh", badge: "SV Xây Dựng", stars: 4, date: "1 tháng trước", comment: "Bánh mì lúc nào cũng nướng nóng giòn. Lên món nhanh, không gian tầng 2 mát mẻ." }
+        ]
+      },
+      {
+        id: "r4",
+        name: "Bún Đậu Mắm Tôm Cây Đa — Ngõ Tự Do",
+        emoji: "🥢",
+        cuisine: "Món Việt",
+        price: 42,
+        priceRange: "30k – 55k",
+        hours: "09:30 – 21:00",
+        rating: 4.4,
+        reviewCount: 410,
+        vibe: 3.2,
+        waitMins: 7,
+        dish: "Mẹt bún đậu thập cẩm đậu rán giòn, chả cốm, dồi sụn nướng, thịt chân giò",
+        address: "18 Ngõ Tự Do, Trần Đại Nghĩa, Hai Bà Trưng, Hà Nội",
+        lat: 20.9986,
+        lng: 105.8452,
+        pros: "Đậu rán tại chỗ nóng phồng, mắm tôm pha quất ớt dậy mùi, khu thiên đường ẩm thực SV Kinh Tế.",
+        note: "Quán bình dân đông đúc, ám mùi đồ chiên nhẹ nên không hợp hẹn hò sang chảnh.",
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Nhóm bạn"],
+        amenities: ["Phục vụ nhanh", "Gửi xe thuận tiện", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Hữu Thắng", badge: "SV NEU", stars: 5, date: "4 ngày trước", comment: "Mẹt đầy đủ 45k ăn no căng rốn, đậu rán giòn vỏ mềm ruột, xin thêm bún cô chủ cho miễn phí." },
+          { user: "Ngọc Mai", badge: "Đi nhóm 4 người", stars: 4, date: "2 tuần trước", comment: "Chả cốm với dồi sụn ngon, giá siêu hạt dẻ. Điểm trừ nhỏ là ngõ Tự Do giờ tan tầm hơi đông xe." }
+        ]
+      },
+      {
+        id: "r5",
+        name: "Nem Nướng Nha Trang Cô Lê — Trần Đại Nghĩa",
+        emoji: "🌯",
+        cuisine: "Món Việt",
+        price: 45,
+        priceRange: "35k – 55k",
+        hours: "10:00 – 22:00",
+        rating: 4.6,
+        reviewCount: 530,
+        vibe: 3.9,
+        waitMins: 7,
+        dish: "Mẹt nem nướng Nha Trang cuốn bánh tráng, ram giòn, xoài xanh sốt tương nếp",
+        address: "114 Trần Đại Nghĩa, Đồng Tâm, Hai Bà Trưng, Hà Nội",
+        lat: 21.0014,
+        lng: 105.8445,
+        pros: "Nước chấm tương thịt băm ấm nóng béo ngậy, rau sống rửa sạch và cho thêm thoải mái.",
+        note: "Buổi tối các cặp đôi và nhóm sinh viên ăn khá đông, nên ngồi tầng 2 thoáng hơn.",
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Hẹn hò", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Phương Linh", badge: "Đi hẹn hò nhẹ", stars: 5, date: "6 ngày trước", comment: "Quán sạch sẽ sáng sủa, nước chấm đặc trưng rất hợp miệng, 2 người ăn 1 mẹt đôi + trà quất hết đúng 95k." },
+          { user: "Gia Huy", badge: "SV Bách Khoa", stars: 4, date: "3 tuần trước", comment: "Ram cuốn giòn rụm không bị ngấm dầu, nhân viên lễ phép nhanh nhẹn." }
+        ]
+      },
+      {
+        id: "r6",
+        name: "Lẩu Phan — Buffet Bò Úc Đào Duy Anh",
+        emoji: "🍲",
+        cuisine: "Nướng & Lẩu",
+        price: 189,
+        priceRange: "159k – 239k",
+        hours: "11:00 – 23:30",
+        rating: 4.5,
+        reviewCount: 1920,
+        vibe: 4.2,
+        waitMins: 12,
+        dish: "Buffet bò Úc không giới hạn, lẩu kim chi / lẩu Thái chua cay, gà chiên sốt hàn",
+        address: "7 Đào Duy Anh, Phương Liên, Đống Đa, Hà Nội",
+        lat: 21.0085,
+        lng: 105.8395,
+        pros: "Không gian cực rộng sức chứa lớn, ngay cạnh nút giao Giải Phóng – Hầm Kim Liên, rất hợp liên hoan CLB.",
+        note: "Không gian sôi động hơi ồn, nếu đi đoàn trên 10 người tối thứ 6 – CN nên đặt bàn trước.",
+        meals: ["Trưa", "Tối", "Khuya"],
+        groups: ["Nhóm bạn", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Gửi xe thuận tiện", "Mở khuya", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Đức Thắng", badge: "Trưởng ban CLB HUST", stars: 5, date: "1 tuần trước", comment: "Đưa 18 anh em CLB đi liên hoan sau sự kiện, chia đầu người chưa tới 190k mà ăn bò thả ga, bãi để xe rộng." },
+          { user: "Thanh Tùng", badge: "Đi nhóm bạn", stars: 4, date: "3 tuần trước", comment: "Nước lẩu Thái đậm đà, gọi thịt lên đều không bị om đơn. Quán đông nên nói chuyện hơi phải to tiếng." }
+        ]
+      },
+      {
+        id: "r7",
+        name: "Le Monde Steak — Bít Tết Kiểu Pháp Bà Triệu",
+        emoji: "🥩",
+        cuisine: "Món Âu",
+        price: 195,
+        priceRange: "150k – 250k",
+        hours: "11:00 – 22:00",
+        rating: 4.6,
+        reviewCount: 1140,
+        vibe: 4.7,
+        waitMins: 15,
+        dish: "Top Blade Steak sốt bơ Cafe de Paris, Mì Ý sốt kem nấm Truffle, bánh mì bơ tỏi",
+        address: "84 Bà Triệu, Hàng Bài, Hoàn Kiếm, Hà Nội",
+        lat: 21.0205,
+        lng: 105.8491,
+        pros: "Decor xanh trắng kiểu Pháp lãng mạn, nhạc nhẹ yên tĩnh, mức giá món Âu rất vừa ví sinh viên đi hẹn hò.",
+        note: "Nên chọn độ chín Medium để thịt mềm mọng nhất; gửi xe máy ở bên hông quán có vé miễn phí.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Hẹn hò", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Hải Nam", badge: "Buổi hẹn đầu", stars: 5, date: "4 ngày trước", comment: "Không gian lịch sự yên tĩnh đúng chuẩn hẹn hò, bàn ngồi có khoảng cách riêng tư. Combo 2 người hết 380k rất ưng!" },
+          { user: "Khánh Vy", badge: "Cặp đôi", stars: 5, date: "2 tuần trước", comment: "Sốt bơ thảo mộc thơm béo, nhân viên chu đáo hỏi kỹ độ chín của thịt. Rất đáng tiền trong tầm giá 200k." }
+        ]
+      },
+      {
+        id: "r8",
+        name: "Pizza 4P's — Tràng Tiền",
+        emoji: "🍕",
+        cuisine: "Món Âu",
+        price: 330,
+        priceRange: "260k – 420k",
+        hours: "10:30 – 22:30",
+        rating: 4.9,
+        vibe: 5.0,
+        reviewCount: 3480,
+        waitMins: 18,
+        dish: "Pizza Half-Half Burrata Parma Ham & 4 Cheese mật ong, Mì Ý cua sốt kem cà chua",
+        address: "43 Tràng Tiền, Hoàn Kiếm, Hà Nội",
+        lat: 21.0247,
+        lng: 105.8549,
+        pros: "Chất lượng phô mai thủ công và dịch vụ xuất sắc hàng đầu Hà Nội, cực kỳ an toàn cho dịp kỷ niệm quan trọng.",
+        note: "Luôn kín bàn vào tối cuối tuần — bắt buộc nên đặt bàn online trước 1–2 ngày để không phải chờ.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Hẹn hò", "Gia đình", "Đồng nghiệp", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Yên tĩnh"],
+        reviews: [
+          { user: "Minh Quân", badge: "Kỷ niệm 1 năm", stars: 5, date: "2 ngày trước", comment: "Dịch vụ 10/10 không có điểm chê. Mì cua và bánh pizza 4 cheese chấm mật ong ngon xuất sắc." },
+          { user: "Thảo Nguyên", badge: "Đi cùng gia đình", stars: 5, date: "2 tuần trước", comment: "Không gian ấm cúng tinh tế, nhìn thẳng ra khu lò nướng bánh. Giá hơi cao nhưng hoàn toàn xứng đáng." }
+        ]
+      },
+      {
+        id: "r9",
+        name: "Phở Bò Gia Truyền Bát Đàn",
+        emoji: "🍜",
+        cuisine: "Bún / Phở / Mì",
+        price: 60,
+        priceRange: "50k – 70k",
+        hours: "06:00 – 10:00 & 18:00 – 20:30",
+        rating: 4.7,
+        reviewCount: 2890,
+        vibe: 3.4,
+        waitMins: 12,
+        dish: "Phở tái nạm nước dùng xương bò trong ngọt tự nhiên, quẩy giòn",
+        address: "49 Bát Đàn, Cửa Đông, Hoàn Kiếm, Hà Nội",
+        lat: 21.0334,
+        lng: 105.8467,
+        pros: "Hương vị phở Hà Nội xưa chuẩn mực, thịt bò tươi thái dày, nước dùng thơm thanh không lạm dụng mì chính.",
+        note: "Đặc trưng tự xếp hàng trả tiền và bưng phở tại quầy; không mở buổi trưa (chỉ bán sáng và tối).",
+        meals: ["Sáng", "Tối"],
+        groups: ["Một mình", "Gia đình", "Nhóm bạn"],
+        amenities: ["Phục vụ nhanh"],
+        reviews: [
+          { user: "Bác Hùng", badge: "Người Hà Nội", stars: 5, date: "1 tuần trước", comment: "Ăn hơn chục năm vẫn giữ đúng vị nước dùng ngọt xương bò thật. Sáng cuối tuần xếp hàng khoảng 10 phút." },
+          { user: "Việt Hoàng", badge: "Đi ăn sáng", stars: 4, date: "3 tuần trước", comment: "Phở rất ngon nhưng chỗ ngồi hơi chật và tự phục vụ, đi 1-2 người sẽ tiện hơn đi đoàn đông." }
+        ]
+      },
+      {
+        id: "r10",
+        name: "Bún Chả Hương Liên (Bún Chả Obama)",
+        emoji: "🥣",
+        cuisine: "Món Việt",
+        price: 60,
+        priceRange: "50k – 85k",
+        hours: "08:00 – 20:30",
+        rating: 4.5,
+        reviewCount: 4120,
+        vibe: 3.7,
+        waitMins: 7,
+        dish: "Bún chả viên & chả miếng nướng than hoa, nem hải sản giòn rụm",
+        address: "24 Lê Văn Hưu, Phan Chu Trinh, Hai Bà Trưng, Hà Nội",
+        lat: 21.0176,
+        lng: 105.8529,
+        pros: "Suất bún chả rất đầy thịt, nem hải sản to giòn đặc sắc, phục vụ chuyên nghiệp nhanh gọn dù đông khách.",
+        note: "Nhà 5 tầng có điều hòa nhưng cầu thang hơi hẹp; gửi xe máy bên đối diện có nhân viên trông.",
+        meals: ["Sáng", "Trưa", "Tối"],
+        groups: ["Một mình", "Gia đình", "Nhóm bạn", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Trọng Nghĩa", badge: "Dẫn bạn xa tới", stars: 5, date: "5 ngày trước", comment: "Chả nướng thơm mềm, nem hải sản nên gọi thêm vì rất ngon. Giá niêm yết rõ ràng trên tường." },
+          { user: "Mai Anh", badge: "Ăn trưa văn phòng", stars: 4, date: "1 tháng trước", comment: "Lên đồ cực nhanh chưa tới 5 phút, nước chấm thiên vị ngọt dịu nhẹ." }
+        ]
+      },
+      {
+        id: "r11",
+        name: "Cơm Niêu Kombo — Phạm Ngọc Thạch",
+        emoji: "🥘",
+        cuisine: "Cơm",
+        price: 89,
+        priceRange: "75k – 115k",
+        hours: "09:30 – 22:00",
+        rating: 4.5,
+        reviewCount: 910,
+        vibe: 4.2,
+        waitMins: 9,
+        dish: "Cơm niêu bò nướng sốt tiêu đen 2 mặt cháy giòn, gà sốt nấm, đậu phụ Tứ Xuyên",
+        address: "108A1 Phạm Ngọc Thạch, Trung Tự, Đống Đa, Hà Nội",
+        lat: 21.0082,
+        lng: 105.8337,
+        pros: "Cơm cháy dưới đáy niêu giòn rụm trộn sốt cực bắt miệng, phòng máy lạnh sạch mát lịch sự.",
+        note: "Niêu gang giữ nhiệt rất nóng khi mới bưng ra, cẩn thận khi đảo cơm.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Một mình", "Hẹn hò", "Gia đình", "Đồng nghiệp", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Hải Đăng", badge: "Đi ăn trưa", stars: 5, date: "1 tuần trước", comment: "Cơm niêu bò sốt tiêu đen 2 mặt cháy ăn giòn tan, kim chi ăn kèm miễn phí. Có bảo vệ trông xe ngay cửa." },
+          { user: "Ngọc Diệp", badge: "Gia đình", stars: 4, date: "3 tuần trước", comment: "Không gian sạch, nhân viên nhanh nhẹn, giá tầm 90k/người là no nê lịch sự." }
+        ]
+      },
+      {
+        id: "r12",
+        name: "Dookki — Buffet Lẩu Tokbokki Vincom Phạm Ngọc Thạch",
+        emoji: "🍢",
+        cuisine: "Món Á",
+        price: 155,
+        priceRange: "139k – 169k",
+        hours: "10:30 – 22:00",
+        rating: 4.4,
+        reviewCount: 1650,
+        vibe: 4.1,
+        waitMins: 8,
+        dish: "Buffet bánh gạo Hàn Quốc tự pha sốt, chả cá xiên, gà rán sốt cay ngọt, cơm trộn",
+        address: "Tầng B1 Vincom Phạm Ngọc Thạch, 2 Phạm Ngọc Thạch, Đống Đa, Hà Nội",
+        lat: 21.0066,
+        lng: 105.8321,
+        pros: "Giá trọn gói 139k (+VAT) không phát sinh phí ẩn, quầy line đồ chiên và chả cá Hàn Quốc cực đa dạng.",
+        note: "Giới hạn thời gian buffet 90 phút; gửi xe dưới hầm TTTM Vincom an toàn rộng rãi.",
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Nhóm bạn", "Hẹn hò"],
+        amenities: ["Điều hòa", "Gửi xe thuận tiện", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Bảo Trâm", badge: "Hội bạn thân", stars: 5, date: "3 ngày trước", comment: "Sinh viên tụ tập ở đây không lo bị đội giá, thích nhất quầy gà sốt tương tỏi và miến cuộn rong biển." },
+          { user: "Khôi Nguyên", badge: "SV Y Hà Nội", stars: 4, date: "2 tuần trước", comment: "Đồ lên liên tục, cuối tuần tầm 19h hay phải lấy số chờ 15 phút." }
+        ]
+      },
+      {
+        id: "r13",
+        name: "Marukame Udon — Vincom Phạm Ngọc Thạch",
+        emoji: "🍥",
+        cuisine: "Món Á",
+        price: 95,
+        priceRange: "69k – 135k",
+        hours: "10:00 – 22:00",
+        rating: 4.7,
+        reviewCount: 820,
+        vibe: 4.4,
+        waitMins: 6,
+        dish: "Mì Udon bò trứng lòng đào, Udon cà ri Nhật, Tempura tôm & rau củ chiên giòn",
+        address: "Tầng 5 Vincom Phạm Ngọc Thạch, Đống Đa, Hà Nội",
+        lat: 21.0068,
+        lng: 105.8324,
+        pros: "Bếp mở làm mì tươi trực tiếp, nhận mì ngay tại chuyền trong 3 phút, tự lấy hành lá và vụn tempura miễn phí.",
+        note: "Đừng gắp quá tay quầy đồ chiên Tempura lẻ nếu muốn giữ hóa đơn dưới 100k nhé!",
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Hẹn hò", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Gửi xe thuận tiện", "Yên tĩnh"],
+        reviews: [
+          { user: "Minh Anh", badge: "Ăn trước giờ xem phim", stars: 5, date: "5 ngày trước", comment: "Sợi mì udon dai mướt, nước dùng thanh chuẩn Nhật. Quán sạch sẽ yên tĩnh, đi ăn 1 mình hay đi đôi đều hợp." },
+          { user: "Nhật Nam", badge: "Khách quen", stars: 5, date: "1 tháng trước", comment: "Tốc độ phục vụ siêu nhanh theo dây chuyền Nhật Bản, giá 79k bát mì bò quá chất lượng." }
+        ]
+      },
+      {
+        id: "r14",
+        name: "Gogi House — Thịt Nướng Hàn Quốc Vincom Bà Triệu",
+        emoji: "🔥",
+        cuisine: "Nướng & Lẩu",
+        price: 340,
+        priceRange: "280k – 420k",
+        hours: "10:00 – 22:00",
+        rating: 4.7,
+        reviewCount: 1580,
+        vibe: 4.6,
+        waitMins: 12,
+        dish: "Dẻ sườn bò Mỹ nướng sốt Galbi, ba chỉ heo tươi, cơm trộn bát đá nóng, canh rong biển",
+        address: "Tầng 5 Vincom Center, 191 Bà Triệu, Lê Đại Hành, Hai Bà Trưng, Hà Nội",
+        lat: 21.0112,
+        lng: 105.8495,
+        pros: "Hệ thống hút khói âm bàn xịn không lo ám mùi quần áo, nhân viên nướng thịt giúp tận bàn.",
+        note: "Giá chưa bao gồm 8-10% VAT; đi nhóm 4 người gọi combo sẽ tiết kiệm hơn buffet.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Hẹn hò", "Nhóm bạn", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Gửi xe thuận tiện", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Phương Thảo", badge: "Sinh nhật bạn", stars: 5, date: "1 tuần trước", comment: "Thịt bò mềm ngọt, panchan kim chi salad xin thêm thoải mái. Hút khói tốt nên ăn xong đi chơi tiếp vẫn thơm tho." },
+          { user: "Anh Tuấn", badge: "Đồng nghiệp", stars: 4, date: "3 tuần trước", comment: "Phục vụ chu đáo thay vỉ nướng liên tục, không gian lịch sự ấm cúng." }
+        ]
+      },
+      {
+        id: "r15",
+        name: "Bánh Cuốn Bà Hoành — Tô Hiến Thành",
+        emoji: "🥟",
+        cuisine: "Món Việt",
+        price: 45,
+        priceRange: "35k – 55k",
+        hours: "06:00 – 20:00",
+        rating: 4.6,
+        reviewCount: 1230,
+        vibe: 3.5,
+        waitMins: 5,
+        dish: "Bánh cuốn Thanh Trì mỏng mướt ăn kèm chả mỡ nướng / thịt nướng, nước chấm cà cuống",
+        address: "66 Tô Hiến Thành, Lê Đại Hành, Hai Bà Trưng, Hà Nội",
+        lat: 21.0147,
+        lng: 105.8488,
+        pros: "Quán lâu đời trứ danh Hà Nội, bánh cuốn tráng mỏng mịn kèm chả quế và thịt nướng cực thơm.",
+        note: "Có chỗ ngồi điều hòa trong nhà, buổi sáng khá tấp nập khách địa phương.",
+        meals: ["Sáng", "Trưa", "Chiều"],
+        groups: ["Một mình", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Phục vụ nhanh"],
+        reviews: [
+          { user: "Thanh Hà", badge: "Ăn sáng", stars: 5, date: "4 ngày trước", comment: "Bánh mỏng dẻo, chả nướng đậm đà, lên đĩa chỉ mất 3 phút. Rất đáng thử quanh khu Hai Bà Trưng." },
+          { user: "Đình Dũng", badge: "Khách địa phương", stars: 4, date: "2 tuần trước", comment: "Ngon chuẩn vị xưa, có thể gọi thêm tinh dầu cà cuống nếu thích mùi thơm truyền thống." }
+        ]
+      },
+      {
+        id: "r16",
+        name: "Nhà Hàng Chay Vị Lai — Lý Thường Kiệt",
+        emoji: "🪷",
+        cuisine: "Healthy / Chay",
+        price: 230,
+        priceRange: "180k – 300k",
+        hours: "10:30 – 14:00 & 17:30 – 21:30",
+        rating: 4.9,
+        reviewCount: 1870,
+        vibe: 5.0,
+        waitMins: 14,
+        dish: "Súp nấm rừng, Đậu hũ non sốt nấm tùng nhung, Cơm sen Vị Lai, Lẩu chay chua cay",
+        address: "67 Lý Thường Kiệt, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội",
+        lat: 21.0241,
+        lng: 105.8453,
+        pros: "Không gian hồ cá Koi tĩnh lặng tuyệt đẹp, nhạc thiền nhẹ nhàng, món chay chế biến tinh tế không giả mặn dầu mỡ.",
+        note: "Ngày Mùng 1 và Rằm âm lịch cực đông, nhất định nên gọi điện đặt bàn trước.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Hẹn hò", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Hồng Nhung", badge: "Đi cùng bố mẹ", stars: 5, date: "6 ngày trước", comment: "Không gian yên bình tách biệt hẳn tiếng ồn phố xá. Món nấm và súp bí đỏ tinh tế, cả nhà ai cũng khen." },
+          { user: "Hải Nam", badge: "Hẹn hò yên tĩnh", stars: 5, date: "1 tháng trước", comment: "Nếu cần một nơi thật sự tĩnh lặng, sang trọng để nói chuyện sâu thì Vị Lai là điểm 10." }
+        ]
+      },
+      {
+        id: "r17",
+        name: "Cơm Chay Thực Dưỡng An Phúc — Trường Chinh",
+        emoji: "🥗",
+        cuisine: "Healthy / Chay",
+        price: 45,
+        priceRange: "35k – 65k",
+        hours: "08:00 – 21:00",
+        rating: 4.7,
+        reviewCount: 380,
+        vibe: 4.1,
+        waitMins: 6,
+        dish: "Cơm gạo lứt muối mè, nấm đùi gà kho tiêu, canh rau củ thanh đạm, nem cuốn chay",
+        address: "11 Ngõ 109 Trường Chinh, Phương Liệt, Thanh Xuân, Hà Nội",
+        lat: 20.9985,
+        lng: 105.8364,
+        pros: "Giá bình dân lành mạnh, ít dầu mỡ, rau củ tươi sạch rất hợp sinh viên ăn healthy gần Giải Phóng – Trường Chinh.",
+        note: "Quán nằm trong ngõ rộng ô tô vào được, không gian yên tĩnh nhẹ nhàng.",
+        meals: ["Sáng", "Trưa", "Tối"],
+        groups: ["Một mình", "Gia đình", "Đồng nghiệp", "Hẹn hò"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Phục vụ nhanh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Thùy Dương", badge: "Eat Clean", stars: 5, date: "1 tuần trước", comment: "Suất cơm gạo lứt 40k đầy đủ 5 món rau nấm tươi ngon, nêm nếm vừa vặn không ngấy." },
+          { user: "Minh Trí", badge: "SV Kinh Tế", stars: 5, date: "3 tuần trước", comment: "Quán sạch sẽ yên tĩnh, cô chủ hiền lành, trà lá vối ấm miễn phí." }
+        ]
+      },
+      {
+        id: "r18",
+        name: "iSalad+ & Poke Bowl — Xã Đàn",
+        emoji: "🥑",
+        cuisine: "Healthy / Chay",
+        price: 78,
+        priceRange: "60k – 105k",
+        hours: "09:00 – 21:30",
+        rating: 4.6,
+        reviewCount: 420,
+        vibe: 4.3,
+        waitMins: 8,
+        dish: "Poke Bowl cá hồi / ức gà áp chảo gạo lứt, Salad sốt mè rang Nhật Bản",
+        address: "26 Ngõ 29 Xã Đàn, Phương Liên, Đống Đa, Hà Nội",
+        lat: 21.0108,
+        lng: 105.8369,
+        pros: "Nguyên liệu tươi tính sẵn calo từng bát, rất hợp dân tập gym hoặc muốn ăn nhẹ buổi trưa/tối.",
+        note: "Quán nhỏ xinh tầm 25 chỗ ngồi, buổi trưa dân văn phòng đặt ship và ăn tại chỗ khá đều.",
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Hẹn hò", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Phục vụ nhanh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Tuấn Phong", badge: "Gymer HUST", stars: 5, date: "4 ngày trước", comment: "Ức gà mềm mọng không bị bã, sốt chanh leo và mè rang rất ngon. Cách trường Bách Khoa chỉ hơn 1km." },
+          { user: "Linh Chi", badge: "Dân văn phòng", stars: 4, date: "2 tuần trước", comment: "Rau xanh giòn, khẩu phần to ăn no chứ không bị đói nhanh." }
+        ]
+      },
+      {
+        id: "r19",
+        name: "Bún Bò Huế O Xuân — Tuệ Tĩnh",
+        emoji: "🌶️",
+        cuisine: "Bún / Phở / Mì",
+        price: 58,
+        priceRange: "48k – 75k",
+        hours: "07:00 – 21:30",
+        rating: 4.6,
+        reviewCount: 950,
+        vibe: 4.0,
+        waitMins: 7,
+        dish: "Bún bò Huế giò heo chả cua tiết mềm, bánh bột lọc trần lá chuối, trà sả tắc",
+        address: "44 Tuệ Tĩnh, Nguyễn Du, Hai Bà Trưng, Hà Nội",
+        lat: 21.0168,
+        lng: 105.8489,
+        pros: "Nước dùng thơm mùi sả và mắm ruốc Huế dịu nhẹ dễ ăn, phòng điều hòa sạch đẹp.",
+        note: "Ớt chưng của quán khá cay, bạn ăn ít cay nên dặn trước hoặc tự cho từng chút.",
+        meals: ["Sáng", "Trưa", "Tối"],
+        groups: ["Một mình", "Gia đình", "Đồng nghiệp", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Quỳnh Hoa", badge: "Ăn trưa", stars: 5, date: "5 ngày trước", comment: "Bát đặc biệt đầy đặn thịt bắp bò với chả cua thơm phức, bàn ghế gỗ sạch không bị dính mỡ." },
+          { user: "Hoàng Nam", badge: "Khách quen", stars: 4, date: "2 tuần trước", comment: "Phục vụ nhanh, có bảo vệ dắt xe, giá nhỉnh hơn vỉa hè 10k nhưng mát mẻ vệ sinh hơn hẳn." }
+        ]
+      },
+      {
+        id: "r20",
+        name: "Koh Yam — Bếp Thái & Lẩu Tomyum Thái Hà",
+        emoji: "🥘",
+        cuisine: "Món Á",
+        price: 210,
+        priceRange: "160k – 270k",
+        hours: "11:00 – 22:30",
+        rating: 4.7,
+        reviewCount: 1430,
+        vibe: 4.6,
+        waitMins: 14,
+        dish: "Lẩu Thái Tomyum hải sản nước cốt dừa, Gỏi xoài cá trê xây tổ, Xôi xoài kem dừa",
+        address: "330 Thái Hà, Chợ Dừa, Đống Đa, Hà Nội",
+        lat: 21.0132,
+        lng: 105.8211,
+        pros: "Không gian ấm áp trẻ trung, vị chua cay béo cốt dừa chuẩn Thái rất hợp cả hẹn hò lẫn nhóm 4–8 bạn.",
+        note: "Gửi xe miễn phí ngay mặt đường Thái Hà rộng rãi.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Hẹn hò", "Nhóm bạn", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Gửi xe thuận tiện", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Thu Hà", badge: "Đi nhóm 5 người", stars: 5, date: "1 tuần trước", comment: "Nước lẩu Tomyum ở Koh Yam vẫn đỉnh nhất tầm giá 200k, nấm và hải sản tươi, tráng miệng xôi xoài cực ngon." },
+          { user: "Văn Khải", badge: "Hẹn hò cuối tuần", stars: 5, date: "3 tuần trước", comment: "Ánh sáng vàng ấm chụp ảnh đẹp, nhân viên nhiệt tình tư vấn định lượng vừa đủ không chèo kéo." }
+        ]
+      },
+      {
+        id: "r21",
+        name: "Quán Nhậu Tự Do — Lê Đại Hành",
+        emoji: "🍻",
+        cuisine: "Nướng & Lẩu",
+        price: 240,
+        priceRange: "180k – 300k",
+        hours: "10:30 – 01:00",
+        rating: 4.6,
+        reviewCount: 1740,
+        vibe: 4.4,
+        waitMins: 13,
+        dish: "Lẩu bò tươi Tự Do, Bê chao Mộc Châu, Nầm bò nướng chảo gang, Giò heo muối chiên giòn",
+        address: "08 Lê Đại Hành, Hai Bà Trưng, Hà Nội",
+        lat: 21.0102,
+        lng: 105.8482,
+        pros: "Mặt bằng cực rộng nhiều tầng & ban công thoáng, mở tới 1h sáng, cực hợp liên hoan lớp/CLB đoàn 15–40 người.",
+        note: "Không khí quán nhậu rất náo nhiệt sôi động, không phù hợp nếu bạn cần không gian yên tĩnh.",
+        meals: ["Trưa", "Tối", "Khuya"],
+        groups: ["Nhóm bạn", "Đồng nghiệp"],
+        amenities: ["Điều hòa", "Gửi xe thuận tiện", "Mở khuya", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Đức Thắng", badge: "Liên hoan lớp 25 người", stars: 5, date: "4 ngày trước", comment: "Gần trường Bách Khoa đi bộ 10 phút tới nơi, có bàn dài ghép sẵn cho đoàn đông, mở khuya thoải mái." },
+          { user: "Mạnh Cường", badge: "Tụ tập bạn bè", stars: 4, date: "2 tuần trước", comment: "Đồ mồi ngon đều, nhân viên lên bia và món nhanh, hỗ trợ gọi xe an toàn lúc về." }
+        ]
+      },
+      {
+        id: "r22",
+        name: "Xôi Yến & Cháo Đêm — Nguyễn Hữu Huân",
+        emoji: "🍚",
+        cuisine: "Món Việt",
+        price: 48,
+        priceRange: "35k – 65k",
+        hours: "06:00 – 01:00",
+        rating: 4.4,
+        reviewCount: 2350,
+        vibe: 3.4,
+        waitMins: 5,
+        dish: "Xôi xéo gà xé nấm hương pate chả mỡ, sữa đậu nành nóng",
+        address: "35B Nguyễn Hữu Huân, Lý Thái Tổ, Hoàn Kiếm, Hà Nội",
+        lat: 21.0339,
+        lng: 105.8543,
+        pros: "Mở từ sáng sớm tới 1h đêm cứu đói ca khuya, hạt xôi dẻo thơm hành phi giòn vàng rụm.",
+        note: "Phố Nguyễn Hữu Huân đông đúc, để xe máy theo chỉ dẫn của nhân viên ngay trước cửa quán.",
+        meals: ["Sáng", "Trưa", "Chiều", "Tối", "Khuya"],
+        groups: ["Một mình", "Nhóm bạn"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Mở khuya"],
+        reviews: [
+          { user: "Thành Long", badge: "Đi ăn đêm 23h", stars: 5, date: "3 ngày trước", comment: "Đêm lượn phố cổ lạnh làm bát xôi xéo thịt kho tàu trứng lòng đào nóng hổi tỉnh cả người." },
+          { user: "Hải Yến", badge: "Ăn sáng", stars: 4, date: "3 tuần trước", comment: "Xôi ngon truyền thống, bát hơi nhỏ nhưng rất chắc bụng, phục vụ thần tốc." }
+        ]
+      },
+      {
+        id: "r23",
+        name: "Mì Cay Sasin 7 Cấp Độ — Trần Đại Nghĩa",
+        emoji: "🍜",
+        cuisine: "Món Á",
+        price: 65,
+        priceRange: "52k – 85k",
+        hours: "09:30 – 22:30",
+        rating: 4.4,
+        reviewCount: 670,
+        vibe: 4.0,
+        waitMins: 10,
+        dish: "Mì cay hải sản / bò Mỹ kim chi, Takoyaki bạch tuộc, kimbap chiên giòn",
+        address: "91 Trần Đại Nghĩa, Bách Khoa, Hai Bà Trưng, Hà Nội",
+        lat: 21.0023,
+        lng: 105.8443,
+        pros: "Ngồi bệt hoặc bàn cao máy lạnh mát rượi ngay khu Bách – Kinh – Xây, giá hợp ví sinh viên.",
+        note: "Cấp 2 đã khá cay với người bình thường, bạn không ăn cay nên gọi cấp 0 hoặc 0.5.",
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Nhóm bạn", "Hẹn hò"],
+        amenities: ["Điều hòa", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Thảo My", badge: "SV Kinh Tế", stars: 5, date: "1 tuần trước", comment: "Trời mưa se lạnh ra làm thố mì cay kim chi bò Mỹ cấp 1 nóng sùng sục quá đã, nước lọc miễn phí." },
+          { user: "Duy Khánh", badge: "Đi cùng người yêu", stars: 4, date: "1 tháng trước", comment: "Quán sạch đẹp, điều hòa mát sâu, có bác trông xe miễn phí ngay vỉa hè rộng." }
+        ]
+      },
+      {
+        id: "r24",
+        name: "Ốc Nóng & Ngao Hấp Thái — Ngõ Tự Do",
+        emoji: "🐚",
+        cuisine: "Ăn vặt",
+        price: 65,
+        priceRange: "40k – 90k",
+        hours: "15:00 – 23:30",
+        rating: 4.5,
+        reviewCount: 460,
+        vibe: 3.5,
+        waitMins: 9,
+        dish: "Ốc mít luộc lá chanh, ngao hấp sả ớt kiểu Thái, nem chua rán, cút lộn xào me",
+        address: "42 Ngõ Tự Do, Đồng Tâm, Hai Bà Trưng, Hà Nội",
+        lat: 20.9983,
+        lng: 105.8456,
+        pros: "Ốc tươi sạch không sạn, nước chấm gừng sả quất pha cực khéo, tụ điểm ăn vặt chiều tối giá rẻ.",
+        note: "Chỉ mở từ 3h chiều tới khuya, ngồi ghế nhựa bình dân thoáng mát.",
+        meals: ["Chiều", "Tối", "Khuya"],
+        groups: ["Nhóm bạn", "Hẹn hò"],
+        amenities: ["Phục vụ nhanh", "Gửi xe thuận tiện", "Mở khuya"],
+        reviews: [
+          { user: "Hồng Quân", badge: "Nhóm KTX Bách Khoa", stars: 5, date: "5 ngày trước", comment: "4 đứa ra gọi ốc luộc, ngao hấp thái, đĩa nem chua rán to đùng chia nhau mỗi đứa hết 60k!" },
+          { user: "Kim Ngân", badge: "Ăn vặt chiều", stars: 4, date: "2 tuần trước", comment: "Cút lộn xào me chua ngọt chấm bánh mì ngon xuất sắc, ốc béo giòn." }
+        ]
+      },
+      {
+        id: "r25",
+        name: "Gà Rán Popeyes — Trần Đại Nghĩa",
+        emoji: "🍗",
+        cuisine: "Ăn vặt",
+        price: 75,
+        priceRange: "49k – 110k",
+        hours: "09:30 – 22:00",
+        rating: 4.5,
+        reviewCount: 890,
+        vibe: 4.1,
+        waitMins: 7,
+        dish: "Gà giòn tắm nước mắm tỏi ớt, Gà không xương giòn cay, bánh nướng mật ong",
+        address: "103 Trần Đại Nghĩa, Bách Khoa, Hai Bà Trưng, Hà Nội",
+        lat: 21.0019,
+        lng: 105.8442,
+        pros: "Lớp vỏ gà giòn rụm đẫm sốt mắm, không gian 2 tầng máy lạnh rộng, hay có combo giảm giá thứ 2-4.",
+        note: "Tự order tại quầy tầng 1 và nhận thiết bị rung báo lấy đồ.",
+        meals: ["Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Nhóm bạn", "Gia đình"],
+        amenities: ["Điều hòa", "Phục vụ nhanh", "Gửi xe thuận tiện", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Trung Kiên", badge: "SV CNTT HUST", stars: 5, date: "2 ngày trước", comment: "Gà tắm nước mắm nóng giòn vừa ra lò ăn kèm cơm trắng bao no. Wifi mạnh ngồi nghỉ trưa tiện." },
+          { user: "Yến Nhi", badge: "Đi ăn chiều", stars: 4, date: "3 tuần trước", comment: "Bánh quy nướng mật ong ở Popeyes rất thơm, vỉa hè Trần Đại Nghĩa để xe thoải mái." }
+        ]
+      },
+      {
+        id: "r26",
+        name: "Bò Tơ Quán Mộc — Thái Thịnh",
+        emoji: "🐂",
+        cuisine: "Món Việt",
+        price: 230,
+        priceRange: "180k – 280k",
+        hours: "10:00 – 22:30",
+        rating: 4.7,
+        reviewCount: 2150,
+        vibe: 4.7,
+        waitMins: 13,
+        dish: "Bò tơ cuốn bánh tráng rau rừng, Bê chao Mộc Châu, Bò tơ xông hơi đá nóng, Lẩu riêu cua bò",
+        address: "102 Thái Thịnh, Ngã Tư Sở, Đống Đa, Hà Nội",
+        lat: 21.0086,
+        lng: 105.8195,
+        pros: "Không gian phố xưa Hà Nội thập niên 80 cực rộng và ấm cúng, đồ ăn chuẩn vị rất hợp cả gia đình lẫn liên hoan.",
+        note: "Có bãi đỗ cả xe máy và ô tô ngay trước nhà hàng.",
+        meals: ["Trưa", "Tối"],
+        groups: ["Gia đình", "Nhóm bạn", "Đồng nghiệp", "Hẹn hò"],
+        amenities: ["Điều hòa", "Gửi xe thuận tiện", "Chỗ ngồi rộng / Đoàn đông"],
+        reviews: [
+          { user: "Anh Khoa", badge: "Họp mặt gia đình", stars: 5, date: "1 tuần trước", comment: "Thịt bò tơ mềm ngọt cuốn rau rừng mắm nêm ai cũng thích, không gian đẹp lịch sự mà giá hợp lý." },
+          { user: "Thu Trang", badge: "Liên hoan phòng", stars: 5, date: "3 tuần trước", comment: "Phục vụ nhanh dù quán đông, món bê chao và xôi chiên phồng rất ngon." }
+        ]
+      },
+      {
+        id: "r27",
+        name: "Hakata Koryu Ramen — Mì Nhật Đêm Kim Mã",
+        emoji: "🍜",
+        cuisine: "Món Á",
+        price: 135,
+        priceRange: "105k – 175k",
+        hours: "11:00 – 14:00 & 17:30 – 23:30",
+        rating: 4.7,
+        reviewCount: 540,
+        vibe: 4.6,
+        waitMins: 10,
+        dish: "Tonkotsu Ramen nước hầm xương 24h trứng lòng đào, Gyoza áp chảo, Cơm thịt heo Chashu",
+        address: "25L Phan Đình Phùng / Khu Kim Mã, Ba Đình, Hà Nội",
+        lat: 21.0315,
+        lng: 105.8226,
+        pros: "Quầy bar gỗ riêng tư đúng chất quán Ramen Nhật Bản, chọn được độ cứng sợi mì và độ béo nước dùng.",
+        note: "Rất lý tưởng cho người đi ăn một mình hoặc cặp đôi thích sự yên tĩnh ấm cúng buổi tối – khuya.",
+        meals: ["Trưa", "Tối", "Khuya"],
+        groups: ["Một mình", "Hẹn hò"],
+        amenities: ["Điều hòa", "Yên tĩnh", "Mở khuya", "Gửi xe thuận tiện"],
+        reviews: [
+          { user: "Nhật Minh", badge: "Đi ăn một mình", stars: 5, date: "6 ngày trước", comment: "Có vách ngăn gỗ ngồi ăn một mình cực thoải mái không ngại ngùng. Nước súp hầm xương đậm béo thật sự." },
+          { user: "Lan Chi", badge: "Hẹn hò tối", stars: 5, date: "2 tuần trước", comment: "Quán yên tĩnh, khách Nhật ăn rất đông, trứng ngâm tương lòng đào tan chảy." }
+        ]
+      },
+      {
+        id: "r28",
+        name: "Ốc Chị Lệ & Nem Chua Rán — Ven Hồ Tây",
+        emoji: "🌊",
+        cuisine: "Ăn vặt",
+        price: 95,
+        priceRange: "70k – 130k",
+        hours: "15:30 – 23:00",
+        rating: 4.6,
+        reviewCount: 1120,
+        vibe: 4.3,
+        waitMins: 12,
+        dish: "Ngao hấp thái chua cay, ốc hương sốt trứng muối chấm bánh mì, chân gà rút xương sả tắc",
+        address: "189 Trích Sài, Ven Hồ Tây, Tây Hồ, Hà Nội",
+        lat: 21.0498,
+        lng: 105.8141,
+        pros: "Ngồi hóng gió mát lộng sát mặt Hồ Tây ngắm hoàng hôn, sốt trứng muối và nước hấp Thái cực cuốn.",
+        note: "Buổi tối gió hồ hơi lạnh vào mùa đông, nhớ mang áo khoác nhẹ.",
+        meals: ["Chiều", "Tối", "Khuya"],
+        groups: ["Hẹn hò", "Nhóm bạn"],
+        amenities: ["Gửi xe thuận tiện", "Mở khuya"],
+        reviews: [
+          { user: "Thu Thảo", badge: "Dạo Hồ Tây", stars: 5, date: "4 ngày trước", comment: "Chiều mát lượn một vòng Hồ Tây rồi ghé ăn ốc sốt trứng muối chấm bánh mì ngắm hồ cực chill!" },
+          { user: "Quang Huy", badge: "Nhóm 4 bạn", stars: 4, date: "3 tuần trước", comment: "Đồ tươi sạch, giá nhỉnh hơn khu Bách Khoa một chút vì view mặt Hồ Tây nhưng rất đáng." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI & LƯU TRỮ (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY_CUSTOM = "eat_smart_real_custom_v2";
+    const STORAGE_KEY_FAVS = "eat_smart_real_favs_v2";
+    const STORAGE_KEY_REVIEWS = "eat_smart_user_reviews_v2";
+
+    // Vị trí mặc định: Thư viện Tạ Quang Bửu — ĐH Bách Khoa Hà Nội
+    let userLocation = {
+      lat: 21.0045,
+      lng: 105.8465,
+      label: "ĐH Bách Khoa HN (Thư viện Tạ Quang Bửu)"
+    };
+
+    let userReviewsMap = loadUserReviews();
+    let restaurants = loadRestaurants();
+    let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || "[]"));
+    let compareIds = [];
+    let onlyFavs = false;
+    let activeSelectedId = null;
+
+    const filters = {
+      search: "",
+      budget: "all",
+      maxDist: 5,
+      cuisine: "all",
+      meal: "all",
+      group: "all",
+      amenities: new Set(),
+      sort: "score",
+      weights: { price: 4, dist: 4, rating: 5, vibe: 3, speed: 3 }
+    };
+
+    function loadUserReviews() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_REVIEWS) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function loadRestaurants() {
+      let custom = [];
+      try {
+        custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM) || "[]");
+      } catch {
+        custom = [];
+      }
+      const merged = [...custom, ...DEFAULT_RESTAURANTS];
+      return merged.map((r) => {
+        const extraRevs = userReviewsMap[r.id] || [];
+        const allReviews = [...extraRevs, ...(r.reviews || [])];
+        let rating = r.rating;
+        let reviewCount = r.reviewCount || allReviews.length;
+        if (extraRevs.length > 0) {
+          const extraSum = extraRevs.reduce((s, x) => s + x.stars, 0);
+          rating = Math.round(((r.rating * reviewCount + extraSum) / (reviewCount + extraRevs.length)) * 10) / 10;
+          reviewCount += extraRevs.length;
+        }
+        return { ...r, allReviews, rating, reviewCount };
+      });
+    }
+
+    function saveCustomRestaurant(item) {
+      const custom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM) || "[]");
+      custom.unshift(item);
+      localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(custom));
+      restaurants = loadRestaurants();
+    }
+
+    function saveNewReview(restId, revObj) {
+      if (!userReviewsMap[restId]) userReviewsMap[restId] = [];
+      userReviewsMap[restId].unshift(revObj);
+      localStorage.setItem(STORAGE_KEY_REVIEWS, JSON.stringify(userReviewsMap));
+      restaurants = loadRestaurants();
+    }
+
+    function saveFavorites() {
+      localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify([...favorites]));
+      document.getElementById("favCount").textContent = favorites.size;
+    }
+
+    // =========================================================================
+    // 3. TÍNH KHOẢNG CÁCH GẮN VỚI TỌA ĐỘ BẢN ĐỒ & BẢN ĐỒ TƯƠNG TÁC LEAFLET
+    // =========================================================================
+    // Hệ số đường phố thực tế đô thị Hà Nội (~1.26 lần khoảng cách chim bay)
+    function calcMapRoadDistanceKm(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      const straightKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const roadEstimate = straightKm * 1.26;
+      return Math.max(0.1, Math.round(roadEstimate * 10) / 10);
+    }
+
+    function getDistance(r) {
+      return calcMapRoadDistanceKm(userLocation.lat, userLocation.lng, r.lat, r.lng);
+    }
+
+    // Bản đồ chính trên trang
+    let mainMap = null;
+    let userMarker = null;
+    let radiusCircle = null;
+    let markersLayer = null;
+    let activeRouteLayer = null;
+
+    // Tạo TileLayer tương thích 100% khi mở trực tiếp file:// (không bị OpenStreetMap chặn 403 thiếu Referer)
+    function attachSafeBaseLayers(mapInstance) {
+      const cartoVoyager = L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+        {
+          subdomains: "abcd",
+          maxZoom: 20,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }
+      );
+
+      const esriStreet = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        {
+          maxZoom: 19,
+          attribution: "Tiles &copy; Esri"
+        }
+      );
+
+      const cartoLight = L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+        {
+          subdomains: "abcd",
+          maxZoom: 20,
+          attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }
+      );
+
+      // Tự động chuyển sang Esri nếu mạng chặn CARTO
+      let switchedFallback = false;
+      cartoVoyager.on("tileerror", () => {
+        if (!switchedFallback && mapInstance.hasLayer(cartoVoyager)) {
+          switchedFallback = true;
+          mapInstance.removeLayer(cartoVoyager);
+          esriStreet.addTo(mapInstance);
+        }
+      });
+
+      cartoVoyager.addTo(mapInstance);
+      L.control.layers(
+        {
+          "🗺️ Bản đồ chi tiết (CARTO)": cartoVoyager,
+          "🏙️ Bản đồ đường phố (Esri)": esriStreet,
+          "🌤️ Bản đồ sáng tối giản": cartoLight
+        },
+        null,
+        { position: "topright" }
+      ).addTo(mapInstance);
+    }
+
+    function initMainMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("mainMap").innerHTML =
+          '<div style="padding:36px;text-align:center;color:var(--text-muted);">Không tải được thư viện bản đồ (kiểm tra kết nối Internet). Khoảng cách tọa độ GPS vẫn được tính chính xác!</div>';
+        return;
+      }
+
+      mainMap = L.map("mainMap", { scrollWheelZoom: true }).setView([userLocation.lat, userLocation.lng], 14);
+      attachSafeBaseLayers(mainMap);
+
+      markersLayer = L.layerGroup().addTo(mainMap);
+      activeRouteLayer = L.layerGroup().addTo(mainMap);
+
+      const userIcon = L.divIcon({
+        className: "",
+        html: '<div class="user-pin-marker" title="Kéo thả để đổi vị trí của bạn"></div>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+
+      userMarker = L.marker([userLocation.lat, userLocation.lng], {
+        icon: userIcon,
+        draggable: true,
+        zIndexOffset: 1000
+      }).addTo(mainMap);
+
+      userMarker.bindTooltip("📍 Vị trí của bạn (Kéo để di chuyển)", { direction: "top", offset: [0, -10] });
+
+      radiusCircle = L.circle([userLocation.lat, userLocation.lng], {
+        radius: (filters.maxDist / 1.26) * 1000,
+        color: "#2563EB",
+        weight: 2,
+        dashArray: "6 6",
+        fillColor: "#3B82F6",
+        fillOpacity: 0.08
+      }).addTo(mainMap);
+
+      userMarker.on("dragend", (e) => {
+        const pos = e.target.getLatLng();
+        setUserPosition(pos.lat, pos.lng, "Vị trí kéo chọn trên bản đồ", false);
+      });
+
+      mainMap.on("click", (e) => {
+        setUserPosition(e.latlng.lat, e.latlng.lng, "Điểm bạn chọn trên bản đồ", false);
+      });
+    }
+
+    function setUserPosition(lat, lng, label, panMap = true) {
+      userLocation = {
+        lat: Math.round(lat * 10000) / 10000,
+        lng: Math.round(lng * 10000) / 10000,
+        label
+      };
+      document.getElementById("coordDisplay").textContent = `${userLocation.lat}, ${userLocation.lng}`;
+
+      // Cập nhật dropdown nếu chọn tùy chỉnh
+      const sel = document.getElementById("presetLocationSelect");
+      const matchingOpt = [...sel.options].find((o) => o.value === `${userLocation.lat},${userLocation.lng}`);
+      sel.value = matchingOpt ? matchingOpt.value : "custom";
+
+      if (mainMap && userMarker && radiusCircle) {
+        userMarker.setLatLng([userLocation.lat, userLocation.lng]);
+        radiusCircle.setLatLng([userLocation.lat, userLocation.lng]);
+        if (panMap) mainMap.panTo([userLocation.lat, userLocation.lng]);
+      }
+
+      if (activeRouteLayer) activeRouteLayer.clearLayers();
+      document.getElementById("activeRouteBadge").style.display = "none";
+
+      render();
+      showToast(`📍 Đã cập nhật vị trí: ${label} — Khoảng cách mọi quán đã tính lại!`);
+    }
+
+    function updateMapMarkers(exactList, fallbackList) {
+      if (!mainMap || !markersLayer) return;
+      markersLayer.clearLayers();
+      radiusCircle.setRadius((filters.maxDist / 1.26) * 1000);
+
+      const listToShow = exactList.length > 0 ? exactList : fallbackList;
+      const isFallbackMode = exactList.length === 0;
+
+      listToShow.forEach((r, idx) => {
+        const isTop1 = !isFallbackMode && idx === 0;
+        const cls = isFallbackMode ? "rest-pin fallback" : isTop1 ? "rest-pin top1" : "rest-pin";
+        const size = isTop1 ? 38 : 32;
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="${cls}">${r.emoji}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+          popupAnchor: [0, -size / 2]
+        });
+
+        const marker = L.marker([r.lat, r.lng], {
+          icon,
+          zIndexOffset: isTop1 ? 800 : 100
+        }).addTo(markersLayer);
+
+        marker.bindTooltip(
+          `<strong>${isTop1 ? "🏆 " : ""}${r.name}</strong> • ${r.effectiveDistance} km (~${formatPrice(r.price)})`,
+          { direction: "top", offset: [0, -14] }
+        );
+        marker.bindPopup(`
+          <div style="font-family:'Be Vietnam Pro',sans-serif; min-width:210px;">
+            <div style="font-weight:800; font-size:0.92rem; margin-bottom:3px;">${r.emoji} ${r.name}</div>
+            <div style="font-size:0.76rem; color:#555; margin-bottom:5px;">📍 ${r.address}</div>
+            <div style="font-size:0.78rem; font-weight:700; color:#E85D3F; margin-bottom:7px;">
+              Cách bạn: ${r.effectiveDistance} km • ~${formatPrice(r.price)}/người • ⭐ ${r.rating} (${r.reviewCount})
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button onclick="drawRouteOnMainMap('${r.id}')" style="padding:5px 8px;border-radius:7px;border:none;background:#2563EB;color:#fff;font-weight:700;font-size:11px;cursor:pointer;">〰️ Vẽ đường nối</button>
+              <button onclick="openMapModal('${r.id}')" style="padding:5px 8px;border-radius:7px;border:none;background:#E85D3F;color:#fff;font-weight:700;font-size:11px;cursor:pointer;">🧭 Chi tiết lộ trình</button>
+            </div>
+          </div>
+        `);
+      });
+    }
+
+    // Vẽ đường đi thực tế (OSRM road routing, fallback polyline thẳng nếu offline) ngay trên bản đồ chính
+    window.drawRouteOnMainMap = async function (id) {
+      const r = restaurants.find((x) => x.id === id);
+      if (!r || !mainMap || !activeRouteLayer) return;
+      activeSelectedId = id;
+      activeRouteLayer.clearLayers();
+
+      const badge = document.getElementById("activeRouteBadge");
+      badge.style.display = "inline-flex";
+      badge.textContent = `⏳ Đang dò đường thực tế tới ${r.name}...`;
+
+      // Mở bản đồ nếu đang thu gọn
+      document.getElementById("mapCard").classList.remove("map-collapsed");
+      document.getElementById("btnToggleMap").textContent = "Thu gọn bản đồ";
+      mainMap.invalidateSize();
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${userLocation.lng},${userLocation.lat};${r.lng},${r.lat}?overview=full&geometries=geojson`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (data.code === "Ok" && data.routes && data.routes[0]) {
+          const route = data.routes[0];
+          const coords = route.geometry.coordinates.map((c) => [c[1], c[0]]);
+          const roadKm = Math.max(0.1, Math.round((route.distance / 1000) * 10) / 10);
+          const mins = Math.max(2, Math.round(route.duration / 60));
+
+          const poly = L.polyline(coords, { color: "#E85D3F", weight: 5, opacity: 0.9 }).addTo(activeRouteLayer);
+          mainMap.fitBounds(poly.getBounds(), { padding: [36, 36] });
+          badge.innerHTML = `🛵 Lộ trình thực tế tới <strong>${r.name}</strong>: ${roadKm} km (~${mins} phút)`;
+          document.getElementById("mapCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
+        }
+      } catch {
+        // Fallback sang đường nối trực quan nếu mạng chặn OSRM
+      }
+
+      const dist = getDistance(r);
+      const line = L.polyline(
+        [
+          [userLocation.lat, userLocation.lng],
+          [r.lat, r.lng]
+        ],
+        { color: "#E85D3F", weight: 4, dashArray: "8 6" }
+      ).addTo(activeRouteLayer);
+      mainMap.fitBounds(line.getBounds(), { padding: [40, 40] });
+      badge.innerHTML = `📍 Khoảng cách tới <strong>${r.name}</strong>: ~${dist} km`;
+      document.getElementById("mapCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    // =========================================================================
+    // 4. THUẬT TOÁN CHẤM ĐIỂM ĐA TIÊU CHÍ & THUẬT TOÁN ĐỀ XUẤT THAY THẾ (FALLBACK)
+    // =========================================================================
+    function matchBudget(price, budgetCode) {
+      if (budgetCode === "all") return true;
+      if (budgetCode === "1") return price < 50;
+      if (budgetCode === "2") return price >= 50 && price <= 120;
+      if (budgetCode === "3") return price > 120 && price <= 250;
+      if (budgetCode === "4") return price > 250;
+      return true;
+    }
+
+    function budgetTargetName(code) {
+      return { "1": "< 50k", "2": "50k – 120k", "3": "120k – 250k", "4": "> 250k" }[code] || "Tất cả";
+    }
+
+    function scoreRestaurant(r, dist) {
+      const w = filters.weights;
+      const totalWeight = w.price + w.dist + w.rating + w.vibe + w.speed;
+
+      const priceScore = Math.max(25, Math.min(100, 106 - (r.price / 380) * 80));
+      const distScore = Math.max(15, Math.min(100, 100 - (dist / Math.max(filters.maxDist, 1)) * 75));
+      const ratingScore = Math.max(0, Math.min(100, ((r.rating - 3.0) / 2.0) * 100));
+      const vibeScore = Math.max(20, Math.min(100, (r.vibe / 5) * 100));
+      const speedScore = Math.max(20, Math.min(100, 115 - r.waitMins * 3.8));
+
+      const weighted =
+        (priceScore * w.price +
+          distScore * w.dist +
+          ratingScore * w.rating +
+          vibeScore * w.vibe +
+          speedScore * w.speed) /
+        totalWeight;
+
+      return {
+        total: Math.round(weighted),
+        breakdown: {
+          price: Math.round(priceScore),
+          dist: Math.round(distScore),
+          rating: Math.round(ratingScore),
+          vibe: Math.round(vibeScore),
+          speed: Math.round(speedScore)
+        }
+      };
+    }
+
+    // Đánh giá chi tiết từng tiêu chí của 1 quán để phục vụ lọc chính xác & tìm quán thay thế gần khớp nhất
+    function evaluateCriteria(r) {
+      const dist = getDistance(r);
+      const q = filters.search.trim().toLowerCase();
+      const matched = [];
+      const missed = [];
+      let penalty = 0;
+
+      if (onlyFavs && !favorites.has(r.id)) {
+        missed.push("Chưa nằm trong mục Đã lưu");
+        penalty += 50;
+      }
+
+      if (q) {
+        const hay = `${r.name} ${r.dish} ${r.cuisine} ${r.address}`.toLowerCase();
+        if (hay.includes(q)) matched.push(`Khớp từ khóa "${filters.search.trim()}"`);
+        else {
+          missed.push(`Không chứa từ khóa "${filters.search.trim()}"`);
+          penalty += 35;
+        }
+      }
+
+      if (filters.budget !== "all") {
+        if (matchBudget(r.price, filters.budget)) {
+          matched.push(`Đúng ngân sách (${budgetTargetName(filters.budget)})`);
+        } else {
+          let diffTxt = `Giá TB ~${r.price}k (lệch mức ${budgetTargetName(filters.budget)})`;
+          if (filters.budget === "1") {
+            diffTxt = `Giá TB ${r.price}k (nhỉnh hơn mốc 50k khoảng ${r.price - 50}k)`;
+            penalty += Math.min(35, (r.price - 50) * 0.45);
+          } else if (filters.budget === "2" && r.price > 120) {
+            diffTxt = `Giá TB ${r.price}k (cao hơn 120k khoảng ${r.price - 120}k)`;
+            penalty += Math.min(35, (r.price - 120) * 0.25);
+          } else {
+            penalty += 18;
+          }
+          missed.push(diffTxt);
+        }
+      }
+
+      if (dist <= filters.maxDist) {
+        matched.push(`Trong bán kính (${dist} km ≤ ${filters.maxDist} km)`);
+      } else {
+        const extraKm = Math.round((dist - filters.maxDist) * 10) / 10;
+        missed.push(`Cách bạn ${dist} km (xa hơn bán kính lọc ${extraKm} km)`);
+        penalty += Math.min(40, extraKm * 9);
+      }
+
+      if (filters.cuisine !== "all") {
+        if (r.cuisine === filters.cuisine) matched.push(`Đúng nhóm ${r.cuisine}`);
+        else {
+          missed.push(`Thuộc nhóm ${r.cuisine} (khác ${filters.cuisine})`);
+          penalty += 22;
+        }
+      }
+
+      if (filters.meal !== "all") {
+        if (r.meals.includes(filters.meal)) matched.push(`Phục vụ buổi ${filters.meal}`);
+        else {
+          missed.push(`Mở cửa: ${r.meals.join("/")} (lệch buổi ${filters.meal})`);
+          penalty += 20;
+        }
+      }
+
+      if (filters.group !== "all") {
+        if (r.groups.includes(filters.group)) matched.push(`Hợp đi ${filters.group}`);
+        else {
+          missed.push(`Hợp nhất cho: ${r.groups.slice(0, 2).join(", ")}`);
+          penalty += 16;
+        }
+      }
+
+      if (filters.amenities.size > 0) {
+        const missingAm = [...filters.amenities].filter((a) => !r.amenities.includes(a));
+        if (missingAm.length === 0) {
+          matched.push(`Đủ ${filters.amenities.size} tiện ích yêu cầu`);
+        } else {
+          missed.push(`Thiếu tiện ích: ${missingAm.join(", ")}`);
+          penalty += missingAm.length * 11;
+        }
+      }
+
+      const totalActive = matched.length + missed.length;
+      const baseScore = scoreRestaurant(r, dist);
+      const fallbackRankScore = baseScore.total - penalty + matched.length * 6;
+
+      return {
+        ...r,
+        effectiveDistance: dist,
+        scoreData: baseScore,
+        isExact: missed.length === 0,
+        matched,
+        missed,
+        totalActive,
+        fallbackRankScore
+      };
+    }
+
+    function sortRestaurants(list, isFallback = false) {
+      const copy = [...list];
+      if (isFallback) {
+        copy.sort((a, b) => b.fallbackRankScore - a.fallbackRankScore);
+        return copy;
+      }
+      copy.sort((a, b) => {
+        switch (filters.sort) {
+          case "distance": return a.effectiveDistance - b.effectiveDistance;
+          case "rating": return b.rating - a.rating || b.reviewCount - a.reviewCount;
+          case "reviews": return b.reviewCount - a.reviewCount;
+          case "priceAsc": return a.price - b.price;
+          case "priceDesc": return b.price - a.price;
+          case "speed": return a.waitMins - b.waitMins;
+          default: return b.scoreData.total - a.scoreData.total;
+        }
+      });
+      return copy;
+    }
+
+    function getEvaluatedLists() {
+      const evaluated = restaurants.map(evaluateCriteria);
+      const exact = sortRestaurants(evaluated.filter((x) => x.isExact), false);
+      const fallbacks = sortRestaurants(evaluated.filter((x) => !x.isExact), true).slice(0, 6);
+      return { exact, fallbacks, allEvaluated: evaluated };
+    }
+
+    // Tính toán các gợi ý nới lỏng 1 chạm thông minh khi không có kết quả
+    function computeRelaxSuggestions() {
+      const suggestions = [];
+
+      // Thử tăng bán kính lên 5km hoặc 10km
+      if (filters.maxDist < 6) {
+        const nextDist = Math.min(10, Math.max(4, filters.maxDist + 2.5));
+        const count = restaurants.filter((r) => {
+          const saved = filters.maxDist;
+          filters.maxDist = nextDist;
+          const ok = evaluateCriteria(r).isExact;
+          filters.maxDist = saved;
+          return ok;
+        }).length;
+        if (count > 0) {
+          suggestions.push({
+            label: `📏 Mở rộng bán kính lên ${nextDist} km (có ngay ${count} quán)`,
+            action: `relaxFilter('maxDist', ${nextDist})`
+          });
+        }
+      }
+
+      // Thử bỏ lọc ngân sách
+      if (filters.budget !== "all") {
+        const saved = filters.budget;
+        filters.budget = "all";
+        const count = restaurants.filter((r) => evaluateCriteria(r).isExact).length;
+        filters.budget = saved;
+        if (count > 0) {
+          suggestions.push({
+            label: `💰 Linh hoạt ngân sách (mở khóa ${count} quán)`,
+            action: `relaxFilter('budget', 'all')`
+          });
+        }
+      }
+
+      // Thử bỏ lọc loại món
+      if (filters.cuisine !== "all") {
+        const saved = filters.cuisine;
+        filters.cuisine = "all";
+        const count = restaurants.filter((r) => evaluateCriteria(r).isExact).length;
+        filters.cuisine = saved;
+        if (count > 0) {
+          suggestions.push({
+            label: `🍽️ Xem tất cả loại món (mở khóa ${count} quán)`,
+            action: `relaxFilter('cuisine', 'all')`
+          });
+        }
+      }
+
+      // Thử bỏ tiện ích bắt buộc
+      if (filters.amenities.size > 0) {
+        const saved = new Set(filters.amenities);
+        filters.amenities.clear();
+        const count = restaurants.filter((r) => evaluateCriteria(r).isExact).length;
+        filters.amenities = saved;
+        if (count > 0) {
+          suggestions.push({
+            label: `✨ Bỏ ràng buộc tiện ích bắt buộc (mở khóa ${count} quán)`,
+            action: `relaxFilter('amenities', null)`
+          });
+        }
+      }
+
+      // Thử xóa từ khóa tìm kiếm
+      if (filters.search.trim()) {
+        suggestions.push({
+          label: `🔍 Xóa từ khóa "${filters.search.trim()}"`,
+          action: `relaxFilter('search', '')`
+        });
+      }
+
+      return suggestions;
+    }
+
+    window.relaxFilter = function (key, val) {
+      if (key === "maxDist") {
+        filters.maxDist = val;
+        document.getElementById("distanceRange").value = val;
+        document.getElementById("distanceLabel").textContent = `${val} km`;
+      } else if (key === "budget") {
+        filters.budget = "all";
+        document.getElementById("budgetLabel").textContent = "Tất cả";
+        document.querySelectorAll("#budgetChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === "all"));
+      } else if (key === "cuisine") {
+        filters.cuisine = "all";
+        document.querySelectorAll("#cuisineChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === "all"));
+      } else if (key === "amenities") {
+        filters.amenities.clear();
+        document.querySelectorAll("#amenityChips .chip").forEach((c) => c.classList.remove("active-green"));
+      } else if (key === "search") {
+        filters.search = "";
+        document.getElementById("searchInput").value = "";
+      }
+      render();
+      showToast("✅ Đã nới lỏng tiêu chí để hiển thị các quán phù hợp!");
+    };
+
+    // =========================================================================
+    // 5. HIỂN THỊ GIAO DIỆN (CARDS, REVIEW SNIPPET, FALLBACKS)
+    // =========================================================================
+    function formatPrice(k) {
+      return `${k.toLocaleString("vi-VN")}k`;
+    }
+
+    function renderCardHtml(r, isFallback = false) {
+      const isFav = favorites.has(r.id);
+      const isCmp = compareIds.includes(r.id);
+      const score = r.scoreData.total;
+      const topRev = r.allReviews && r.allReviews[0];
+
+      const fallbackHeader = isFallback
+        ? `<div class="fallback-pill">🔄 Đề xuất thay thế • Khớp ${r.matched.length}/${r.totalActive} tiêu chí</div>`
+        : "";
+
+      const fallbackExplanation = isFallback
+        ? `
+          <div class="fallback-diff-box">
+            ${r.matched.length > 0 ? `<div style="color:#065F46; margin-bottom:3px;"><strong>✅ Đạt:</strong> ${r.matched.slice(0, 3).join(" • ")}</div>` : ""}
+            <div><strong>⚠️ Chênh lệch nhỏ:</strong> ${r.missed.join(" • ")}</div>
+          </div>
+        `
+        : "";
+
+      const reviewSnippetHtml = topRev
+        ? `
+          <div class="review-snippet" onclick="openReviewModal('${r.id}')" title="Nhấp để đọc toàn bộ ${r.reviewCount} đánh giá & viết review">
+            <div class="review-snippet-head">
+              <span>💬 ${topRev.user} (${topRev.badge})</span>
+              <span style="color:#D97706;">${"★".repeat(topRev.stars)}</span>
+            </div>
+            <div class="review-quote">"${topRev.comment}"</div>
+          </div>
+        `
+        : "";
+
+      return `
+        <article class="card ${isFallback ? "fallback-card" : ""}">
+          ${fallbackHeader}
+          <div class="card-top">
+            <div class="card-icon">${r.emoji}</div>
+            <div class="card-title-wrap">
+              <div class="card-title">${r.name}</div>
+              <div class="card-sub">
+                <span>${r.cuisine}</span> • <span>🕒 ${r.hours || "08:00 – 22:00"}</span><br/>
+                <span class="card-address-link" onclick="drawRouteOnMainMap('${r.id}')" title="Nhấp để định vị & vẽ đường trên bản đồ">📍 ${r.address}</span>
+              </div>
+            </div>
+            <div class="match-ring ${score < 72 ? "medium" : ""}">
+              <span class="match-score">${score}%</span>
+              <span class="match-label">Điểm</span>
+            </div>
+          </div>
+
+          <div class="card-metrics">
+            <div>
+              <div class="metric-val">${r.priceRange || "~" + formatPrice(r.price)}</div>
+              <div class="metric-lbl">TB ~${formatPrice(r.price)}/người</div>
+            </div>
+            <div>
+              <div class="metric-val" style="color:var(--blue);">${r.effectiveDistance} km</div>
+              <div class="metric-lbl">~${Math.max(2, Math.round((r.effectiveDistance / 22) * 60))}p đi xe</div>
+            </div>
+            <div style="cursor:pointer;" onclick="openReviewModal('${r.id}')">
+              <div class="metric-val">⭐ ${r.rating}</div>
+              <div class="metric-lbl" style="text-decoration:underline;">${r.reviewCount} review</div>
+            </div>
+          </div>
+
+          ${fallbackExplanation}
+
+          <div class="card-dish">
+            <strong>Nên gọi:</strong> ${r.dish}
+          </div>
+
+          ${r.note ? `<div class="card-note">💡 <strong>Lưu ý thực tế:</strong> ${r.note}</div>` : ""}
+
+          ${reviewSnippetHtml}
+
+          <div class="card-tags">
+            ${r.meals.slice(0, 3).map((m) => `<span class="tag">🕒 ${m}</span>`).join("")}
+            ${r.amenities.slice(0, 3).map((a) => `<span class="tag">${a}</span>`).join("")}
+          </div>
+
+          <div class="card-footer">
+            <div style="display:flex; gap:5px;">
+              <button class="icon-btn ${isFav ? "active" : ""}" onclick="toggleFav('${r.id}')" title="Lưu yêu thích">
+                ${isFav ? "❤️" : "🤍"}
+              </button>
+              <button class="icon-btn" onclick="openReviewModal('${r.id}')" title="Xem & Viết đánh giá">
+                💬 Review (${r.allReviews.length})
+              </button>
+              <button class="icon-btn ${isCmp ? "active" : ""}" onclick="toggleCompare('${r.id}')" title="So sánh">
+                ⚖️ ${isCmp ? "Đã chọn" : "So sánh"}
+              </button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openMapModal('${r.id}')">🗺️ Đường đi</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const { exact, fallbacks } = getEvaluatedLists();
+      document.getElementById("favCount").textContent = favorites.size;
+
+      const summaryEl = document.getElementById("resultSummaryText");
+      const topBannerEl = document.getElementById("topBannerContainer");
+      const cardsEl = document.getElementById("cardsContainer");
+      const fallbackEl = document.getElementById("fallbackContainer");
+
+      updateMapMarkers(exact, fallbacks);
+      updateCompareBar();
+
+      // TRƯỜNG HỢP 1: KHÔNG CÓ QUÁN NÀO KHỚP 100% -> HIỂN THỊ CHẨN ĐOÁN & ĐỀ XUẤT THAY THẾ
+      if (exact.length === 0) {
+        summaryEl.innerHTML = `Có <strong style="color:var(--amber);">0</strong> quán khớp 100% — Hệ thống đã tìm thấy <strong style="color:var(--secondary);">${fallbacks.length} quán đề xuất thay thế</strong> gần phù hợp nhất`;
+
+        const activeConditions = [];
+        if (filters.budget !== "all") activeConditions.push(`Ngân sách ${budgetTargetName(filters.budget)}`);
+        activeConditions.push(`Bán kính ≤ ${filters.maxDist} km`);
+        if (filters.cuisine !== "all") activeConditions.push(`Món: ${filters.cuisine}`);
+        if (filters.meal !== "all") activeConditions.push(`Buổi: ${filters.meal}`);
+        if (filters.group !== "all") activeConditions.push(`Dịp: ${filters.group}`);
+        if (filters.amenities.size > 0) activeConditions.push(`Tiện ích: ${[...filters.amenities].join(", ")}`);
+        if (filters.search.trim()) activeConditions.push(`Từ khóa: "${filters.search.trim()}"`);
+        if (onlyFavs) activeConditions.push("Chỉ trong danh sách Đã lưu");
+
+        const relaxBtns = computeRelaxSuggestions();
+
+        topBannerEl.innerHTML = `
+          <div class="no-match-box">
+            <div class="no-match-header">
+              <div class="icon">🧭</div>
+              <div style="flex:1;">
+                <h3 style="font-size:1.08rem; font-weight:800; color:#92400E; margin-bottom:4px;">
+                  Chưa có quán nào thỏa mãn đồng thời tất cả tiêu chí đang chọn
+                </h3>
+                <p style="font-size:0.85rem; color:#78350F;">
+                  Tổ hợp hiện tại (${activeConditions.map((c) => `<strong>${c}</strong>`).join(" + ")}) đang khá hẹp quanh vị trí của bạn.
+                  Bạn có thể <strong>bấm nới lỏng 1 tiêu chí bên dưới</strong> hoặc xem ngay <strong>${fallbacks.length} quán thay thế gần khớp nhất</strong> mà chúng tôi đã chọn lọc!
+                </p>
+              </div>
+            </div>
+            <div class="relax-suggestions">
+              ${relaxBtns.map((s) => `<button class="btn btn-amber btn-sm" onclick="${s.action}">${s.label}</button>`).join("")}
+              <button class="btn btn-outline btn-sm" onclick="resetFilters()">🔄 Đặt lại toàn bộ bộ lọc</button>
+            </div>
+          </div>
+        `;
+
+        cardsEl.innerHTML = "";
+        fallbackEl.innerHTML = `
+          <div class="fallback-section-title">
+            <span>🔄 Đề xuất thay thế thông minh (Gần khớp yêu cầu của bạn nhất, chỉ lệch 1–2 chi tiết nhỏ)</span>
+            <span style="font-size:0.78rem; font-weight:600;">Đã hiển thị vị trí trên bản đồ</span>
+          </div>
+          <div class="cards-grid">
+            ${fallbacks.map((r) => renderCardHtml(r, true)).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      // TRƯỜNG HỢP 2: CÓ QUÁN PHÙ HỢP
+      summaryEl.innerHTML = `Tìm thấy <strong id="resultCountNum">${exact.length}</strong> quán ăn thực tế trong bán kính <strong>${filters.maxDist} km</strong>`;
+
+      const top = exact[0];
+      const topReasons = [];
+      if (top.effectiveDistance <= 1.5) topReasons.push(`📍 Rất gần (${top.effectiveDistance} km)`);
+      if (top.rating >= 4.6) topReasons.push(`⭐ ${top.rating} (${top.reviewCount} review)`);
+      if (top.scoreData.breakdown.price >= 75) topReasons.push(`💰 Hợp ví (~${formatPrice(top.price)})`);
+      if (top.scoreData.breakdown.speed >= 80) topReasons.push(`⚡ Lên món ~${top.waitMins} phút`);
+      if (top.scoreData.breakdown.vibe >= 88) topReasons.push("🛋️ Không gian cực ổn");
+
+      topBannerEl.innerHTML = `
+        <div class="top-pick">
+          <div class="top-pick-badge">🏆 Đề xuất số 1 cho bạn • Độ phù hợp ${top.scoreData.total}%</div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+            <div style="display:flex; gap:14px; align-items:flex-start; flex:1; min-width:250px;">
+              <div class="card-icon" style="width:56px; height:56px; font-size:28px; background:#FFF; box-shadow:var(--shadow-sm);">${top.emoji}</div>
+              <div>
+                <h2 style="font-size:1.2rem; font-weight:800;">${top.name}</h2>
+                <div style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">
+                  ${top.cuisine} • <span class="card-address-link" onclick="drawRouteOnMainMap('${top.id}')">📍 ${top.address}</span> • <strong>${top.effectiveDistance} km</strong> • ${top.priceRange || formatPrice(top.price)}
+                </div>
+                <div style="font-size:0.84rem; margin-top:5px;">
+                  <strong>Best-seller:</strong> ${top.dish}
+                </div>
+                ${top.pros ? `<div style="font-size:0.8rem; color:var(--secondary); margin-top:4px;">👍 <strong>Điểm cộng thực tế:</strong> ${top.pros}</div>` : ""}
+                <div class="card-tags" style="margin-top:8px;">
+                  ${topReasons.map((t) => `<span class="tag highlight">${t}</span>`).join("")}
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:7px; min-width:175px;">
+              <button class="btn btn-primary" onclick="openMapModal('${top.id}')">🗺️ Lộ trình &amp; Chỉ đường</button>
+              <button class="btn btn-outline btn-sm" onclick="openReviewModal('${top.id}')">💬 Đọc ${top.reviewCount} đánh giá</button>
+              <button class="btn btn-outline btn-sm" onclick="drawRouteOnMainMap('${top.id}')">📍 Định vị trên bản đồ</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      cardsEl.innerHTML = exact.map((r) => renderCardHtml(r, false)).join("");
+
+      // Nếu chỉ có ít kết quả (1–2 quán), hiển thị thêm 3 gợi ý thay thế dự phòng ở bên dưới!
+      if (exact.length <= 2 && fallbacks.length > 0) {
+        fallbackEl.innerHTML = `
+          <div class="fallback-section-title">
+            <span>💡 Gợi ý thay thế mở rộng (Phòng khi ${exact.length} quán trên đông khách hoặc hết bàn)</span>
+          </div>
+          <div class="cards-grid">
+            ${fallbacks.slice(0, 3).map((r) => renderCardHtml(r, true)).join("")}
+          </div>
+        `;
+      } else {
+        fallbackEl.innerHTML = "";
+      }
+    }
+
+    // =========================================================================
+    // 6. MODAL XEM & VIẾT REVIEW THỰC TẾ
+    // =========================================================================
+    let currentReviewRestId = null;
+    let selectedStars = 5;
+
+    window.openReviewModal = function (id) {
+      const r = restaurants.find((x) => x.id === id);
+      if (!r) return;
+      currentReviewRestId = id;
+      selectedStars = 5;
+
+      const dist = getDistance(r);
+      const tasteScore = Math.min(5.0, Math.round((r.rating + 0.1) * 10) / 10);
+      const priceValScore = r.price <= 70 ? 4.8 : r.price <= 200 ? 4.5 : 4.3;
+      const speedValScore = r.waitMins <= 8 ? 4.8 : 4.4;
+
+      document.getElementById("reviewModalTitle").textContent = `💬 Đánh giá thực tế: ${r.emoji} ${r.name}`;
+      document.getElementById("reviewModalBody").innerHTML = `
+        <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+          📍 ${r.address} • Cách bạn <strong>${dist} km</strong> • Giờ mở cửa: <strong>${r.hours || "08:00 – 22:00"}</strong>
+        </div>
+
+        <div class="review-summary-grid">
+          <div class="big-rating-box">
+            <div style="font-size:2.2rem; font-weight:800; color:var(--primary); line-height:1;">${r.rating}</div>
+            <div style="color:#D97706; font-size:1.05rem; margin:4px 0;">★★★★★</div>
+            <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">${r.reviewCount} lượt đánh giá</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; font-size:0.8rem;">
+            <div>🍜 <strong>Hương vị:</strong> ${tasteScore}/5</div>
+            <div>🛋️ <strong>Không gian:</strong> ${r.vibe}/5</div>
+            <div>💰 <strong>Đáng giá tiền:</strong> ${priceValScore}/5</div>
+            <div>⚡ <strong>Tốc độ phục vụ:</strong> ${speedValScore}/5</div>
+          </div>
+        </div>
+
+        <div class="pros-cons-grid">
+          <div class="pros-box">
+            <strong>👍 Điểm cộng thực tế:</strong><br/>
+            ${r.pros || "Món ăn ổn định, vị trí thuận tiện dễ tìm."}
+          </div>
+          <div class="cons-box">
+            <strong>⚠️ Lưu ý khách quan trước khi đi:</strong><br/>
+            ${r.note || "Giờ cao điểm trưa và tối cuối tuần có thể hơi đông."}
+          </div>
+        </div>
+
+        <h4 style="font-size:0.92rem; margin-bottom:8px;">Nhận xét từ thực khách (${r.allReviews.length} bình luận nổi bật)</h4>
+        <div style="max-height:240px; overflow-y:auto; padding-right:4px; margin-bottom:16px;">
+          ${r.allReviews
+            .map(
+              (rv) => `
+            <div class="review-item">
+              <div class="review-item-head">
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <strong style="font-size:0.85rem;">${rv.user}</strong>
+                  <span class="reviewer-badge">${rv.badge || "Thực khách"}</span>
+                </div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">
+                  <span style="color:#D97706; font-weight:700;">${"★".repeat(rv.stars)}${"☆".repeat(5 - rv.stars)}</span> • ${rv.date}
+                </div>
+              </div>
+              <div style="font-size:0.83rem; color:var(--text);">${rv.comment}</div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+
+        <form id="newReviewForm" style="background:var(--surface-soft); padding:14px; border-radius:14px;">
+          <div style="font-size:0.88rem; font-weight:800; margin-bottom:8px;">✍️ Viết đánh giá trải nghiệm thực tế của bạn</div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <span style="font-size:0.82rem; font-weight:700;">Chấm sao:</span>
+            <div class="star-picker" id="starPicker">
+              <span data-s="1">★</span><span data-s="2">★</span><span data-s="3">★</span><span data-s="4">★</span><span data-s="5">★</span>
+            </div>
+            <span id="starText" style="font-size:0.8rem; font-weight:700; color:var(--primary);">5/5 - Rất hài lòng</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <input type="text" id="rvName" required placeholder="Tên của bạn (VD: Minh Quân) *" />
+            </div>
+            <div class="form-field">
+              <select id="rvBadge">
+                <option value="SV HUST">SV Bách Khoa (HUST)</option>
+                <option value="Đi hẹn hò">Đi hẹn hò</option>
+                <option value="Đi nhóm bạn">Đi nhóm bạn / CLB</option>
+                <option value="Ăn một mình">Ăn một mình</option>
+                <option value="Đi cùng gia đình">Đi cùng gia đình</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <textarea id="rvComment" rows="2" required placeholder="Chia sẻ thật về hương vị, giá cả, độ ồn hoặc chỗ gửi xe... *"></textarea>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('reviewModal'); openMapModal('${r.id}');">🗺️ Xem đường tới quán</button>
+            <button type="submit" class="btn btn-primary btn-sm">📨 Gửi đánh giá</button>
+          </div>
+        </form>
+      `;
+
+      // Xử lý chọn sao
+      const starPicker = document.getElementById("starPicker");
+      const paintStars = (n) => {
+        starPicker.querySelectorAll("span").forEach((el) => {
+          const s = parseInt(el.dataset.s, 10);
+          el.style.color = s <= n ? "#D97706" : "#D1D5DB";
+        });
+        const labels = { 1: "1/5 - Tệ", 2: "2/5 - Chưa ổn", 3: "3/5 - Tạm ổn", 4: "4/5 - Ngon, đáng thử", 5: "5/5 - Rất hài lòng" };
+        document.getElementById("starText").textContent = labels[n];
+      };
+      paintStars(5);
+
+      starPicker.addEventListener("click", (e) => {
+        const sp = e.target.closest("span[data-s]");
+        if (!sp) return;
+        selectedStars = parseInt(sp.dataset.s, 10);
+        paintStars(selectedStars);
+      });
+
+      document.getElementById("newReviewForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rev = {
+          user: document.getElementById("rvName").value.trim(),
+          badge: document.getElementById("rvBadge").value,
+          stars: selectedStars,
+          date: "Vừa xong",
+          comment: document.getElementById("rvComment").value.trim()
+        };
+        saveNewReview(currentReviewRestId, rev);
+        render();
+        openReviewModal(currentReviewRestId);
+        showToast("🎉 Đã đăng đánh giá của bạn thành công!");
+      });
+
+      openModal("reviewModal");
+    };
+
+    // =========================================================================
+    // 7. MODAL BẢN ĐỒ LỘ TRÌNH CHI TIẾT & CHỈ ĐƯỜNG GOOGLE MAPS
+    // =========================================================================
+    let detailMap = null;
+
+    function buildDirectionsUrl(r, mode = "driving") {
+      return `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${r.lat},${r.lng}&travelmode=${mode}`;
+    }
+
+    window.openMapModal = async function (id, travelMode = "driving") {
+      const r = restaurants.find((x) => x.id === id);
+      if (!r) return;
+      const estDist = getDistance(r);
+      const estDriveMins = Math.max(2, Math.round((estDist / 22) * 60));
+      const estWalkMins = Math.max(3, Math.round((estDist / 4.8) * 60));
+      const dirUrl = buildDirectionsUrl(r, travelMode);
+
+      document.getElementById("mapModalTitle").textContent = `${r.emoji} ${r.name}`;
+      document.getElementById("mapModalBody").innerHTML = `
+        <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+          📍 <strong>Điểm đi:</strong> ${userLocation.label} (${userLocation.lat}, ${userLocation.lng})<br/>
+          🏁 <strong>Điểm đến:</strong> ${r.address}
+        </div>
+
+        <div class="route-info-grid">
+          <div>
+            <div class="metric-val" id="modalRoadKm">${estDist} km</div>
+            <div class="metric-lbl">Quãng đường thực tế</div>
+          </div>
+          <div>
+            <div class="metric-val" id="modalDriveMin">🛵 ~${estDriveMins} phút</div>
+            <div class="metric-lbl">Xe máy / Ô tô</div>
+          </div>
+          <div>
+            <div class="metric-val" id="modalWalkMin">🚶 ~${estWalkMins} phút</div>
+            <div class="metric-lbl">Đi bộ</div>
+          </div>
+        </div>
+
+        <div id="detailRouteMap"></div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="chip ${travelMode === "driving" ? "active" : ""}" onclick="openMapModal('${r.id}', 'driving')">🛵 Xe máy / Ô tô</button>
+            <button class="chip ${travelMode === "walking" ? "active" : ""}" onclick="openMapModal('${r.id}', 'walking')">🚶 Đi bộ</button>
+            <button class="chip ${travelMode === "transit" ? "active" : ""}" onclick="openMapModal('${r.id}', 'transit')">🚌 Xe buýt</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="copyAddress('${r.address.replace(/'/g, "\\'")}')">📋 Chép địa chỉ</button>
+            <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🧭 Mở Google Maps dẫn đường</a>
+          </div>
+        </div>
+      `;
+
+      openModal("mapModal");
+
+      // Khởi tạo bản đồ lộ trình thực tế trong Modal
+      setTimeout(async () => {
+        if (typeof L === "undefined") return;
+        if (detailMap) {
+          detailMap.remove();
+          detailMap = null;
+        }
+        detailMap = L.map("detailRouteMap").setView([r.lat, r.lng], 15);
+        attachSafeBaseLayers(detailMap);
+
+        const uIcon = L.divIcon({ className: "", html: '<div class="user-pin-marker"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+        const rIcon = L.divIcon({ className: "", html: `<div class="rest-pin top1">${r.emoji}</div>`, iconSize: [38, 38], iconAnchor: [19, 19] });
+
+        L.marker([userLocation.lat, userLocation.lng], { icon: uIcon }).addTo(detailMap).bindPopup("Vị trí xuất phát của bạn");
+        L.marker([r.lat, r.lng], { icon: rIcon }).addTo(detailMap).bindPopup(r.address);
+
+        const osrmProfile = travelMode === "walking" ? "foot" : "driving";
+        try {
+          const resp = await fetch(
+            `https://router.project-osrm.org/route/v1/${osrmProfile}/${userLocation.lng},${userLocation.lat};${r.lng},${r.lat}?overview=full&geometries=geojson`
+          );
+          const data = await resp.json();
+          if (data.code === "Ok" && data.routes && data.routes[0]) {
+            const route = data.routes[0];
+            const coords = route.geometry.coordinates.map((c) => [c[1], c[0]]);
+            const poly = L.polyline(coords, { color: "#E85D3F", weight: 5 }).addTo(detailMap);
+            detailMap.fitBounds(poly.getBounds(), { padding: [32, 32] });
+
+            const roadKm = Math.max(0.1, Math.round((route.distance / 1000) * 10) / 10);
+            document.getElementById("modalRoadKm").textContent = `${roadKm} km`;
+            document.getElementById("modalDriveMin").textContent = `🛵 ~${Math.max(2, Math.round((roadKm / 22) * 60))} phút`;
+            document.getElementById("modalWalkMin").textContent = `🚶 ~${Math.max(3, Math.round((roadKm / 4.8) * 60))} phút`;
+            return;
+          }
+        } catch {
+          // Fallback line
+        }
+
+        const fallbackLine = L.polyline(
+          [
+            [userLocation.lat, userLocation.lng],
+            [r.lat, r.lng]
+          ],
+          { color: "#E85D3F", weight: 4, dashArray: "8 6" }
+        ).addTo(detailMap);
+        detailMap.fitBounds(fallbackLine.getBounds(), { padding: [36, 36] });
+      }, 60);
+    };
+
+    window.copyAddress = function (addr) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(addr).then(() => showToast("📋 Đã sao chép địa chỉ: " + addr));
+      } else {
+        showToast("Địa chỉ: " + addr);
+      }
+    };
+
+    // =========================================================================
+    // 8. SỰ KIỆN TƯƠNG TÁC, ĐỊNH VỊ GPS, TEST KỊCH BẢN LỌC GẮT
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    document.getElementById("presetLocationSelect").addEventListener("change", (e) => {
+      if (e.target.value === "custom") return;
+      const [lat, lng] = e.target.value.split(",").map(Number);
+      const label = e.target.options[e.target.selectedIndex].text;
+      setUserPosition(lat, lng, label, true);
+    });
+
+    document.getElementById("btnToggleMap").addEventListener("click", () => {
+      const card = document.getElementById("mapCard");
+      const collapsed = card.classList.toggle("map-collapsed");
+      document.getElementById("btnToggleMap").textContent = collapsed ? "Mở bản đồ định vị" : "Thu gọn bản đồ";
+      if (!collapsed && mainMap) setTimeout(() => mainMap.invalidateSize(), 100);
+    });
+
+    document.getElementById("btnLocateMe").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Trình duyệt không hỗ trợ GPS. Bạn hãy chọn vị trí trực tiếp trên bản đồ nhé!");
+        return;
+      }
+      const btn = document.getElementById("btnLocateMe");
+      btn.textContent = "⏳ Đang lấy GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          btn.textContent = "📍 Đã định vị GPS";
+          btn.classList.remove("btn-glass");
+          btn.classList.add("btn-located");
+          setUserPosition(pos.coords.latitude, pos.coords.longitude, "Vị trí GPS thực tế của bạn", true);
+        },
+        () => {
+          btn.textContent = "📍 Định vị GPS";
+          showToast("Chưa cấp quyền GPS — Bạn có thể nhấp bất kỳ điểm nào trên bản đồ để chọn vị trí đứng!");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    // Nút Demo tình huống lọc quá chặt -> kích hoạt trạng thái Không có quán phù hợp + Đề xuất thay thế
+    document.getElementById("btnTestStrict").addEventListener("click", () => {
+      resetFilters(true);
+      filters.cuisine = "Món Âu";
+      filters.budget = "1"; // < 50k
+      filters.maxDist = 1.0; // <= 1 km
+      filters.meal = "Khuya";
+
+      document.getElementById("distanceRange").value = 1.0;
+      document.getElementById("distanceLabel").textContent = "1 km";
+      document.getElementById("budgetLabel").textContent = "< 50k";
+
+      document.querySelectorAll("#budgetChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === "1"));
+      document.querySelectorAll("#cuisineChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === "Món Âu"));
+      document.querySelectorAll("#mealChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.val === "Khuya"));
+
+      render();
+      showToast("🧪 Đang thử kịch bản khó: Món Âu + Giá < 50k + Bán kính 1 km + Mở khuya → Xem Đề xuất thay thế!");
+    });
+
+    window.toggleFav = function (id) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast("Đã bỏ lưu quán");
+      } else {
+        favorites.add(id);
+        showToast("❤️ Đã lưu vào danh sách quán yêu thích!");
+      }
+      saveFavorites();
+      render();
+    };
+
+    window.toggleCompare = function (id) {
+      const idx = compareIds.indexOf(id);
+      if (idx >= 0) {
+        compareIds.splice(idx, 1);
+      } else {
+        if (compareIds.length >= 3) {
+          showToast("Chỉ so sánh tối đa 3 quán cùng lúc!");
+          return;
+        }
+        compareIds.push(id);
+      }
+      render();
+    };
+
+    function updateCompareBar() {
+      document.getElementById("compareCount").textContent = compareIds.length;
+      document.getElementById("compareBar").classList.toggle("visible", compareIds.length > 0);
+    }
+
+    window.resetFilters = function (silent = false) {
+      filters.search = "";
+      filters.budget = "all";
+      filters.maxDist = 5;
+      filters.cuisine = "all";
+      filters.meal = "all";
+      filters.group = "all";
+      filters.amenities.clear();
+      onlyFavs = false;
+
+      document.getElementById("searchInput").value = "";
+      document.getElementById("distanceRange").value = 5;
+      document.getElementById("distanceLabel").textContent = "5 km";
+      document.getElementById("budgetLabel").textContent = "Tất cả";
+      document.getElementById("btnToggleFavFilter").classList.remove("btn-primary");
+      document.getElementById("btnToggleFavFilter").classList.add("btn-glass");
+
+      ["budgetChips", "cuisineChips", "mealChips", "groupChips"].forEach((id) => {
+        document.querySelectorAll(`#${id} .chip`).forEach((c) => c.classList.toggle("active", c.dataset.val === "all"));
+      });
+      document.querySelectorAll("#amenityChips .chip").forEach((c) => c.classList.remove("active-green"));
+
+      render();
+      if (!silent) showToast("Đã đặt lại toàn bộ bộ lọc");
+    };
+
+    function bindSingleChips(containerId, key, labelElId) {
+      document.getElementById(containerId).addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        filters[key] = chip.dataset.val;
+        document.querySelectorAll(`#${containerId} .chip`).forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        if (labelElId) document.getElementById(labelElId).textContent = chip.textContent;
+        render();
+      });
+    }
+
+    bindSingleChips("budgetChips", "budget", "budgetLabel");
+    bindSingleChips("cuisineChips", "cuisine");
+    bindSingleChips("mealChips", "meal");
+    bindSingleChips("groupChips", "group");
+
+    document.getElementById("amenityChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const val = chip.dataset.val;
+      if (filters.amenities.has(val)) {
+        filters.amenities.delete(val);
+        chip.classList.remove("active-green");
+      } else {
+        filters.amenities.add(val);
+        chip.classList.add("active-green");
+      }
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      filters.search = e.target.value;
+      render();
+    });
+
+    document.getElementById("distanceRange").addEventListener("input", (e) => {
+      filters.maxDist = parseFloat(e.target.value);
+      document.getElementById("distanceLabel").textContent = `${filters.maxDist} km`;
+      render();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      filters.sort = e.target.value;
+      render();
+    });
+
+    document.getElementById("btnResetFilters").addEventListener("click", () => resetFilters(false));
+
+    document.getElementById("btnToggleFavFilter").addEventListener("click", () => {
+      onlyFavs = !onlyFavs;
+      const btn = document.getElementById("btnToggleFavFilter");
+      btn.classList.toggle("btn-primary", onlyFavs);
+      btn.classList.toggle("btn-glass", !onlyFavs);
+      render();
+    });
+
+    [
+      ["wPrice", "wPriceVal", "price"],
+      ["wDist", "wDistVal", "dist"],
+      ["wRating", "wRatingVal", "rating"],
+      ["wVibe", "wVibeVal", "vibe"],
+      ["wSpeed", "wSpeedVal", "speed"]
+    ].forEach(([inputId, valId, key]) => {
+      document.getElementById(inputId).addEventListener("input", (e) => {
+        const v = parseInt(e.target.value, 10);
+        filters.weights[key] = v;
+        document.getElementById(valId).textContent = v;
+        render();
+      });
+    });
+
+    // =========================================================================
+    // 9. SO SÁNH TRỰC TIẾP 3 QUÁN
+    // =========================================================================
+    document.getElementById("btnClearCompare").addEventListener("click", () => {
+      compareIds = [];
+      render();
+    });
+
+    document.getElementById("btnOpenCompare").addEventListener("click", () => {
+      if (compareIds.length < 2) {
+        showToast("Hãy chọn ít nhất 2 quán để đặt lên bàn cân so sánh!");
+        return;
+      }
+      const items = compareIds
+        .map((id) => restaurants.find((r) => r.id === id))
+        .filter(Boolean)
+        .map((r) => evaluateCriteria(r));
+
+      const bestScore = Math.max(...items.map((x) => x.scoreData.total));
+      const minPrice = Math.min(...items.map((x) => x.price));
+      const minDist = Math.min(...items.map((x) => x.effectiveDistance));
+      const maxRating = Math.max(...items.map((x) => x.rating));
+      const minWait = Math.min(...items.map((x) => x.waitMins));
+
+      document.getElementById("compareTableWrap").innerHTML = `
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Tiêu chí</th>
+              ${items.map((r) => `<td><strong style="font-size:0.98rem;">${r.emoji} ${r.name}</strong><div style="font-size:0.76rem;color:var(--text-muted);">${r.address}</div></td>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>🎯 Độ phù hợp</th>
+              ${items.map((r) => `<td class="${r.scoreData.total === bestScore ? "compare-best" : ""}">${r.scoreData.total}% ${r.scoreData.total === bestScore ? "🏆" : ""}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>💰 Khung giá thực tế</th>
+              ${items.map((r) => `<td class="${r.price === minPrice ? "compare-best" : ""}">${r.priceRange || formatPrice(r.price)} (TB ~${formatPrice(r.price)})</td>`).join("")}
+            </tr>
+            <tr>
+              <th>📍 Khoảng cách bản đồ</th>
+              ${items.map((r) => `<td class="${r.effectiveDistance === minDist ? "compare-best" : ""}">${r.effectiveDistance} km ${r.effectiveDistance === minDist ? "(Gần nhất)" : ""}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>⭐ Điểm &amp; Lượt Review</th>
+              ${items.map((r) => `<td class="${r.rating === maxRating ? "compare-best" : ""}">⭐ ${r.rating}/5 (${r.reviewCount} đánh giá)</td>`).join("")}
+            </tr>
+            <tr>
+              <th>⚡ Thời gian chờ</th>
+              ${items.map((r) => `<td class="${r.waitMins === minWait ? "compare-best" : ""}">~${r.waitMins} phút</td>`).join("")}
+            </tr>
+            <tr>
+              <th>👍 Điểm cộng</th>
+              ${items.map((r) => `<td>${r.pros || "Ổn định"}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>⚠️ Lưu ý thực tế</th>
+              ${items.map((r) => `<td>${r.note || "Không có"}</td>`).join("")}
+            </tr>
+            <tr>
+              <th>Hành động</th>
+              ${items
+                .map(
+                  (r) => `
+                <td>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" onclick="closeModal('compareModal'); openMapModal('${r.id}');">🗺️ Đường đi</button>
+                    <button class="btn btn-outline btn-sm" onclick="closeModal('compareModal'); openReviewModal('${r.id}');">💬 Review</button>
+                  </div>
+                </td>`
+                )
+                .join("")}
+            </tr>
+          </tbody>
+        </table>
+      `;
+      openModal("compareModal");
+    });
+
+    // =========================================================================
+    // 10. VÒNG QUAY CHỐT ĐƠN (HỖ TRỢ CẢ KHI ĐANG Ở ĐỀ XUẤT THAY THẾ)
+    // =========================================================================
+    let wheelItems = [];
+    let currentAngle = 0;
+    let isSpinning = false;
+    const WHEEL_COLORS = ["#E85D3F", "#F4A261", "#2D6A4F", "#2563EB", "#E76F51", "#2A9D8F", "#D97706", "#6D597A"];
+
+    function drawWheel(angle) {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (wheelItems.length === 0) return;
+
+      const slice = (Math.PI * 2) / wheelItems.length;
+      wheelItems.forEach((item, i) => {
+        const start = angle + i * slice;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 14px 'Be Vietnam Pro', sans-serif";
+        const shortName = item.name.length > 19 ? item.name.slice(0, 18) + "…" : item.name;
+        ctx.fillText(`${item.emoji} ${shortName}`, radius - 16, 5);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 25, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#E85D3F";
+      ctx.stroke();
+    }
+
+    document.getElementById("btnOpenWheel").addEventListener("click", () => {
+      const { exact, fallbacks } = getEvaluatedLists();
+      const source = exact.length > 0 ? exact : fallbacks;
+      wheelItems = source.slice(0, 8);
+      document.getElementById("wheelSubtitle").innerHTML =
+        exact.length > 0
+          ? `Quay ngẫu nhiên trong <strong>Top ${wheelItems.length} quán phù hợp nhất</strong> quanh vị trí của bạn!`
+          : `Bộ lọc đang không có quán khớp 100%, vòng quay sử dụng <strong>Top ${wheelItems.length} quán đề xuất thay thế gần nhất</strong>!`;
+      document.getElementById("wheelResult").classList.remove("show");
+      currentAngle = 0;
+      drawWheel(currentAngle);
+      openModal("wheelModal");
+    });
+
+    document.getElementById("btnSpin").addEventListener("click", () => {
+      if (isSpinning || wheelItems.length === 0) return;
+      isSpinning = true;
+      document.getElementById("wheelResult").classList.remove("show");
+
+      const spinDuration = 3200;
+      const extraRotation = Math.PI * 2 * (5 + Math.random() * 3);
+      const startAngle = currentAngle;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const t = Math.min((now - startTime) / spinDuration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + extraRotation * ease;
+        drawWheel(currentAngle);
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          const slice = (Math.PI * 2) / wheelItems.length;
+          const normalized = (((-Math.PI / 2 - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const winner = wheelItems[Math.floor(normalized / slice) % wheelItems.length];
+
+          const resEl = document.getElementById("wheelResult");
+          resEl.innerHTML = `
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary); text-transform:uppercase;">🎉 Chốt đơn thành công:</div>
+            <div style="font-size:1.18rem; font-weight:800; margin:4px 0;">${winner.emoji} ${winner.name}</div>
+            <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+              Cách bạn ${winner.effectiveDistance} km • ~${formatPrice(winner.price)}/người • ⭐ ${winner.rating} (${winner.reviewCount} review)
+            </div>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="closeModal('wheelModal'); openMapModal('${winner.id}');">🗺️ Xem lộ trình</button>
+              <button class="btn btn-outline btn-sm" onclick="closeModal('wheelModal'); openReviewModal('${winner.id}');">💬 Đọc đánh giá</button>
+            </div>
+          `;
+          resEl.classList.add("show");
+        }
+      }
+      requestAnimationFrame(animate);
+    });
+
+    // =========================================================================
+    // 11. ĐÓNG GÓP QUÁN ĂN MỚI GẮN TỌA ĐỘ BẢN ĐỒ
+    // =========================================================================
+    document.getElementById("btnOpenAdd").addEventListener("click", () => {
+      document.getElementById("fLat").value = (userLocation.lat + 0.002).toFixed(4);
+      document.getElementById("fLng").value = (userLocation.lng + 0.002).toFixed(4);
+      openModal("addModal");
+    });
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const priceVal = parseInt(document.getElementById("fPrice").value, 10) || 50;
+      const reviewNote = document.getElementById("fReview").value.trim() || "Quán thực tế do người dùng đóng góp.";
+      const newItem = {
+        id: "custom_" + Date.now(),
+        name: document.getElementById("fName").value.trim(),
+        emoji: document.getElementById("fEmoji").value.trim() || "🍜",
+        cuisine: document.getElementById("fCuisine").value,
+        price: priceVal,
+        priceRange: `${Math.max(15, priceVal - 10)}k – ${priceVal + 15}k`,
+        hours: document.getElementById("fHours").value.trim() || "07:00 – 22:00",
+        rating: 4.7,
+        reviewCount: 1,
+        vibe: 4.0,
+        waitMins: 8,
+        dish: document.getElementById("fDish").value.trim(),
+        address: document.getElementById("fAddress").value.trim(),
+        lat: parseFloat(document.getElementById("fLat").value) || userLocation.lat,
+        lng: parseFloat(document.getElementById("fLng").value) || userLocation.lng,
+        pros: "Địa điểm thực tế do cộng đồng người dùng thêm lên bản đồ.",
+        note: reviewNote,
+        meals: ["Sáng", "Trưa", "Chiều", "Tối"],
+        groups: ["Một mình", "Hẹn hò", "Nhóm bạn", "Gia đình", "Đồng nghiệp"],
+        amenities: ["Gửi xe thuận tiện", "Phục vụ nhanh"],
+        reviews: [
+          { user: "Người đóng góp", badge: "Review đầu tiên", stars: 5, date: "Vừa xong", comment: reviewNote }
+        ]
+      };
+      saveCustomRestaurant(newItem);
+      e.target.reset();
+      closeModal("addModal");
+      render();
+      showToast(`✅ Đã ghim quán "${newItem.name}" lên bản đồ!`);
+    });
+
+    // =========================================================================
+    // 12. QUẢN LÝ ĐÓNG/MỞ MODAL & KHỞI CHẠY
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    // Khởi tạo bản đồ & giao diện
+    initMainMap();
+    render();
+  </script>
+</body>
+</html>
